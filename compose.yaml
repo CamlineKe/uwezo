@@ -1,0 +1,46 @@
+services:
+  caddy:
+    image: caddy:2
+    ports:
+      - "4200:4200"
+      - "8443:8443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+    depends_on:
+      - frontend
+      - backend
+
+  frontend:
+    image: node:22
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: npx ng serve --host 0.0.0.0 --port 4200
+    expose:
+      - "4200"
+
+  backend:
+    image: eclipse-temurin:21-jdk
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - backend_m2:/root/.m2
+    command: ./mvnw spring-boot:run
+    expose:
+      - "8080"
+
+  postgres:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: uwezo
+      POSTGRES_PASSWORD: uwezo
+      POSTGRES_DB: uwezo
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  backend_m2:
+  postgres_data:

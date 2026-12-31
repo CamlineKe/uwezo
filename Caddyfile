@@ -1,0 +1,13 @@
+{
+	auto_https off
+}
+
+:4200 {
+	tls /certs/localhost.pem /certs/localhost-key.pem
+	reverse_proxy frontend:4200
+}
+
+:8443 {
+	tls /certs/localhost.pem /certs/localhost-key.pem
+	reverse_proxy backend:8080
+}
