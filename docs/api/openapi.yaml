@@ -1,0 +1,655 @@
+openapi: 3.0.3
+info:
+  title: Uwezo S1 API
+  version: 1.0.0
+  description: Slice S1 JSON API for journeys J1 to J5. J6 to J8 stay out.
+servers:
+  - url: /api
+    description: Same API prefix. Host stays To verify.
+tags:
+  - name: auth
+  - name: businesses
+  - name: connections
+  - name: callbacks
+  - name: transactions
+  - name: cash-flow
+  - name: health
+paths:
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Register an MSME owner
+      operationId: registerOwner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Owner session starts
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Log in an MSME owner
+      operationId: loginOwner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Owner session starts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: End the owner session
+      operationId: logoutOwner
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '204':
+          description: Session ended
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /auth/session:
+    get:
+      tags: [auth]
+      summary: Read the current owner session
+      operationId: getSession
+      security:
+        - cookieSession: []
+      responses:
+        '200':
+          description: Current session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+  /businesses:
+    get:
+      tags: [businesses]
+      summary: List Businesses for the logged-in owner
+      operationId: listBusinesses
+      security:
+        - cookieSession: []
+      responses:
+        '200':
+          description: Owner Business list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Business'
+        '401':
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [businesses]
+      summary: Create a Business
+      operationId: createBusiness
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessWrite'
+      responses:
+        '201':
+          description: Business created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /businesses/{businessId}/connections:
+    get:
+      tags: [connections]
+      summary: List Provider connections for one Business
+      operationId: listConnections
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/BusinessId'
+      responses:
+        '200':
+          description: Connection list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProviderConnection'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [connections]
+      summary: Connect a sandbox Financial provider
+      operationId: connectProvider
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/BusinessId'
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectRequest'
+      responses:
+        '201':
+          description: Provider connection created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderConnection'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /connections/{connectionId}/disconnect:
+    post:
+      tags: [connections]
+      summary: Disconnect a Provider connection
+      operationId: disconnectProvider
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/ConnectionId'
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '200':
+          description: Connection marked Disconnected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderConnection'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /callbacks/mpesa:
+    post:
+      tags: [callbacks]
+      summary: Ingest an M-Pesa sandbox Provider callback
+      operationId: ingestMpesaCallback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderCallback'
+      responses:
+        '200':
+          description: Duplicate callback returns the existing Transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '201':
+          description: Transaction recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /callbacks/bank:
+    post:
+      tags: [callbacks]
+      summary: Ingest a bank sandbox Provider callback
+      operationId: ingestBankCallback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderCallback'
+      responses:
+        '200':
+          description: Duplicate callback returns the existing Transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '201':
+          description: Transaction recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /businesses/{businessId}/transactions:
+    get:
+      tags: [transactions]
+      summary: List Transactions for one Business
+      operationId: listTransactions
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/BusinessId'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Transaction list, including uncategorized rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transaction'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /transactions/{transactionId}/category:
+    patch:
+      tags: [transactions]
+      summary: Set, change, or clear a Transaction Category
+      operationId: setTransactionCategory
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/TransactionId'
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryWrite'
+      responses:
+        '200':
+          description: Category saved. Transaction stays visible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /businesses/{businessId}/cash-flow:
+    get:
+      tags: [cash-flow]
+      summary: Read period Cash flow
+      operationId: getCashFlow
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/BusinessId'
+        - $ref: '#/components/parameters/Period'
+      responses:
+        '200':
+          description: Inflows, outflows, and net. Cash activity stays out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashFlow'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /businesses/{businessId}/health:
+    get:
+      tags: [health]
+      summary: Read named period Indicators
+      operationId: getHealth
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/BusinessId'
+        - $ref: '#/components/parameters/Period'
+      responses:
+        '200':
+          description: Five named Indicators
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /businesses/{businessId}/dashboard:
+    get:
+      tags: [cash-flow, health]
+      summary: Read Dashboard Cash flow totals and Indicators
+      operationId: getDashboard
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/BusinessId'
+        - $ref: '#/components/parameters/Period'
+      responses:
+        '200':
+          description: Period totals and Indicators. Stale mark when needed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+components:
+  securitySchemes:
+    cookieSession:
+      type: apiKey
+      in: cookie
+      name: SESSION
+  parameters:
+    BusinessId:
+      name: businessId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ConnectionId:
+      name: connectionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TransactionId:
+      name: transactionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Period:
+      name: period
+      in: query
+      required: true
+      schema:
+        type: string
+        enum: [day, week, month]
+    CsrfHeader:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema:
+        type: string
+  responses:
+    Problem:
+      description: RFC 7807 problem body
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    SessionResponse:
+      type: object
+      required: [ownerId, role]
+      properties:
+        ownerId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [MSME_OWNER]
+        csrfToken:
+          type: string
+    BusinessWrite:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    Business:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    ConnectRequest:
+      type: object
+      required: [providerCode, accountRef]
+      properties:
+        providerCode:
+          type: string
+        accountRef:
+          type: string
+    ProviderConnection:
+      type: object
+      required: [id, businessId, providerCode, accountRef, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        businessId:
+          type: string
+          format: uuid
+        providerCode:
+          type: string
+        accountRef:
+          type: string
+        status:
+          type: string
+          enum: [Connected, Stale, Disconnected]
+    ProviderCallback:
+      type: object
+      required: [connectionId, callbackReference, amount, direction, occurredAt]
+      properties:
+        connectionId:
+          type: string
+          format: uuid
+        callbackReference:
+          type: string
+        amount:
+          type: string
+        direction:
+          type: string
+          enum: [inflow, outflow]
+        occurredAt:
+          type: string
+          format: date-time
+    Transaction:
+      type: object
+      required: [id, businessId, connectionId, amount, direction, occurredAt, callbackReference]
+      properties:
+        id:
+          type: string
+          format: uuid
+        businessId:
+          type: string
+          format: uuid
+        connectionId:
+          type: string
+          format: uuid
+        amount:
+          type: string
+        direction:
+          type: string
+          enum: [inflow, outflow]
+        occurredAt:
+          type: string
+          format: date-time
+        callbackReference:
+          type: string
+        categoryId:
+          type: string
+          format: uuid
+          nullable: true
+    CategoryWrite:
+      type: object
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+          nullable: true
+    CashFlow:
+      type: object
+      required: [period, inflows, outflows, net]
+      properties:
+        period:
+          type: string
+          enum: [day, week, month]
+        inflows:
+          type: string
+        outflows:
+          type: string
+        net:
+          type: string
+    Indicator:
+      type: object
+      required: [name, value]
+      properties:
+        name:
+          type: string
+        value:
+          type: string
+          description: Number text or N/A (Missing)
+    Health:
+      type: object
+      required: [period, indicators]
+      properties:
+        period:
+          type: string
+          enum: [day, week, month]
+        indicators:
+          type: array
+          items:
+            $ref: '#/components/schemas/Indicator'
+    Dashboard:
+      type: object
+      required: [cashFlow, health, staleProviders]
+      properties:
+        cashFlow:
+          $ref: '#/components/schemas/CashFlow'
+        health:
+          $ref: '#/components/schemas/Health'
+        staleProviders:
+          type: array
+          items:
+            type: string
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
