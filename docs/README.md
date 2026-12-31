@@ -13,10 +13,15 @@ updated: 2026-12-31
 | Last updated | 2026-12-31 |
 | Related documents | Uwezo dock at `/home/camline/Documents/Obsidian/projects/uwezo-notes` |
 | Prerequisites | none |
-| Revision summary | Empty docs root for Stage 7 contracts. |
+| Revision summary | Index lists written `S1` API and schema contracts. |
 
 The Uwezo planning dock is `/home/camline/Documents/Obsidian/projects/uwezo-notes`.
 
-`api/` is the empty API contract folder. `data/` is the empty schema folder.
+| Path | What it holds |
+|---|---|
+| [api/openapi.yaml](api/openapi.yaml) | `S1` JSON API, callback secret, health probe, request ID |
+| [api/access-matrix.md](api/access-matrix.md) | `S1` actor, ownership, denial, and audit rows |
+| [api/failure-mode-matrix.md](api/failure-mode-matrix.md) | `S1` failure modes and UI recovery |
+| [data/schema.md](data/schema.md) | `S1` physical schema and unique ingest key |
 
 Architecture diagrams stay in the dock.

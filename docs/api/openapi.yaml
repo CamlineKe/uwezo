@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Uwezo S1 API
   version: 1.0.0
-  description: Slice S1 JSON API for journeys J1 to J5. J6 to J8 stay out.
+  description: Slice S1 JSON API for journeys J1 to J5. J6 to J8 stay out. Every API response includes header X-Request-ID.
 servers:
   - url: /api
     description: Same API prefix. Host stays To verify.
@@ -14,7 +14,27 @@ tags:
   - name: transactions
   - name: cash-flow
   - name: health
+  - name: probe
 paths:
+  /health:
+    get:
+      servers:
+        - url: /
+          description: Host root. Distinct from Financial health.
+      tags: [probe]
+      summary: API health probe
+      operationId: getApiHealth
+      security: []
+      responses:
+        '200':
+          description: API is up
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiHealth'
   /auth/register:
     post:
       tags: [auth]
@@ -33,6 +53,8 @@ paths:
             Set-Cookie:
               schema:
                 type: string
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -55,6 +77,9 @@ paths:
       responses:
         '200':
           description: Owner session starts
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -75,6 +100,9 @@ paths:
       responses:
         '204':
           description: Session ended
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
         '401':
           $ref: '#/components/responses/Problem'
         '403':
@@ -89,6 +117,9 @@ paths:
       responses:
         '200':
           description: Current session
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -105,6 +136,9 @@ paths:
       responses:
         '200':
           description: Owner Business list
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -130,6 +164,9 @@ paths:
       responses:
         '201':
           description: Business created
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -154,6 +191,9 @@ paths:
       responses:
         '200':
           description: Connection list
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -184,6 +224,9 @@ paths:
       responses:
         '201':
           description: Provider connection created
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -211,6 +254,9 @@ paths:
       responses:
         '200':
           description: Connection marked Disconnected
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -226,6 +272,8 @@ paths:
       tags: [callbacks]
       summary: Ingest an M-Pesa sandbox Provider callback
       operationId: ingestMpesaCallback
+      security:
+        - sandboxSecret: []
       requestBody:
         required: true
         content:
@@ -235,17 +283,25 @@ paths:
       responses:
         '200':
           description: Duplicate callback returns the existing Transaction
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Transaction'
         '201':
           description: Transaction recorded
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Transaction'
         '400':
+          $ref: '#/components/responses/Problem'
+        '401':
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
@@ -256,6 +312,8 @@ paths:
       tags: [callbacks]
       summary: Ingest a bank sandbox Provider callback
       operationId: ingestBankCallback
+      security:
+        - sandboxSecret: []
       requestBody:
         required: true
         content:
@@ -265,17 +323,25 @@ paths:
       responses:
         '200':
           description: Duplicate callback returns the existing Transaction
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Transaction'
         '201':
           description: Transaction recorded
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Transaction'
         '400':
+          $ref: '#/components/responses/Problem'
+        '401':
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
@@ -300,6 +366,9 @@ paths:
       responses:
         '200':
           description: Transaction list, including uncategorized rows
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -331,6 +400,9 @@ paths:
       responses:
         '200':
           description: Category saved. Transaction stays visible
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -356,6 +428,9 @@ paths:
       responses:
         '200':
           description: Inflows, outflows, and net. Cash activity stays out
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -379,6 +454,9 @@ paths:
       responses:
         '200':
           description: Five named Indicators
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -402,6 +480,9 @@ paths:
       responses:
         '200':
           description: Period totals and Indicators. Stale mark when needed
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
           content:
             application/json:
               schema:
@@ -418,6 +499,15 @@ components:
       type: apiKey
       in: cookie
       name: SESSION
+    sandboxSecret:
+      type: apiKey
+      in: header
+      name: X-Sandbox-Secret
+  headers:
+    XRequestId:
+      description: Correlation ID for the API call
+      schema:
+        type: string
   parameters:
     BusinessId:
       name: businessId
@@ -456,11 +546,21 @@ components:
   responses:
     Problem:
       description: RFC 7807 problem body
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/XRequestId'
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    ApiHealth:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [up]
     RegisterRequest:
       type: object
       required: [email, password]

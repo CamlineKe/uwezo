@@ -13,7 +13,7 @@ updated: 2026-12-31
 | Last updated | 2026-12-31 |
 | Related documents | `openapi.yaml` in this folder |
 | Prerequisites | IR-01 to IR-06 and stale provider rule |
-| Revision summary | Stage 7 phase 6 wrote `S1` failure modes. |
+| Revision summary | Stage X gap write adds sandbox secret denial. |
 
 | Trigger | Domain exception | RFC 7807 type and status | UI recovery state | AC / Test ID |
 |---|---|---|---|---|
@@ -27,5 +27,6 @@ updated: 2026-12-31
 | Missing or invalid session | `UnauthenticatedException` | `unauthenticated` `401` | Return to log in | AC-FR-01 |
 | Owner reads another Business | `ForbiddenException` | `forbidden` `403` | Keep current view | NFR-01 |
 | Missing CSRF header on mutate | `CsrfException` | `csrf` `403` | Retry after session refresh | NFR-01 |
+| Missing or invalid sandbox secret | `UnauthenticatedException` | `unauthenticated` `401` | Callback is rejected | NFR-01 |
 
 Adapter timeout failure stays To verify.
