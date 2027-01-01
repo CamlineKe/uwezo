@@ -1,0 +1,4 @@
+INSERT INTO financial_institution (id, code, name)
+VALUES
+    ('55555555-5555-5555-5555-555555555555', 'SANDBOX_BANK', 'Sandbox Bank'),
+    ('66666666-6666-6666-6666-666666666666', 'SANDBOX_SACCO', 'Sandbox SACCO');
