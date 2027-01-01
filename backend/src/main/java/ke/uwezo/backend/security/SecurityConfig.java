@@ -55,6 +55,16 @@ public class SecurityConfig {
 				.requestMatchers("/health", "/api/auth/register", "/api/auth/login").permitAll()
 				.requestMatchers("/api/callbacks/mpesa", "/api/callbacks/bank").permitAll()
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+				.requestMatchers("/api/auth/session", "/api/auth/logout").authenticated()
+				.requestMatchers("/api/portal/**").hasRole("FINANCIAL_INSTITUTION")
+				.requestMatchers(
+					"/api/businesses/**",
+					"/api/connections/**",
+					"/api/transactions/**",
+					"/api/profiles/**",
+					"/api/institutions",
+					"/api/consents/**"
+				).hasRole("MSME_OWNER")
 				.anyRequest().authenticated()
 			)
 			.exceptionHandling(handling -> handling

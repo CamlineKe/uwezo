@@ -14,19 +14,23 @@ import org.springframework.stereotype.Service;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import ke.uwezo.backend.access.AuthRequests.SessionResponse;
+import ke.uwezo.backend.access.InstitutionAccountRepository.InstitutionAccountRecord;
 
 @Service
 public class AccessService {
 
 	private final OwnerRepository ownerRepository;
+	private final InstitutionAccountRepository institutionAccountRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final SecurityContextRepository securityContextRepository;
 
 	public AccessService(
 			OwnerRepository ownerRepository,
+			InstitutionAccountRepository institutionAccountRepository,
 			PasswordEncoder passwordEncoder,
 			SecurityContextRepository securityContextRepository) {
 		this.ownerRepository = ownerRepository;
+		this.institutionAccountRepository = institutionAccountRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.securityContextRepository = securityContextRepository;
 	}
@@ -38,8 +42,9 @@ public class AccessService {
 			HttpServletRequest request,
 			HttpServletResponse response) {
 		OwnerRecord owner = ownerRepository.insert(UUID.randomUUID(), email, passwordEncoder.encode(password));
-		startSession(owner, request, response);
-		return sessionResponse(owner, csrfToken);
+		OwnerPrincipal principal = OwnerPrincipal.forOwner(owner.id(), owner.email());
+		startSession(principal, request, response);
+		return sessionResponse(principal, csrfToken);
 	}
 
 	public SessionResponse login(
@@ -48,11 +53,22 @@ public class AccessService {
 			String csrfToken,
 			HttpServletRequest request,
 			HttpServletResponse response) {
-		OwnerRecord owner = ownerRepository.findByEmail(email)
+		var ownerMatch = ownerRepository.findByEmail(email);
+		if (ownerMatch.isPresent()) {
+			OwnerRecord owner = ownerMatch.get();
+			if (!passwordEncoder.matches(password, owner.passwordHash())) {
+				throw new InvalidCredentialsException();
+			}
+			OwnerPrincipal principal = OwnerPrincipal.forOwner(owner.id(), owner.email());
+			startSession(principal, request, response);
+			return sessionResponse(principal, csrfToken);
+		}
+		InstitutionAccountRecord institution = institutionAccountRepository.findByEmail(email)
 			.filter(record -> passwordEncoder.matches(password, record.passwordHash()))
 			.orElseThrow(InvalidCredentialsException::new);
-		startSession(owner, request, response);
-		return sessionResponse(owner, csrfToken);
+		OwnerPrincipal principal = OwnerPrincipal.forInstitution(institution.institutionId(), institution.email());
+		startSession(principal, request, response);
+		return sessionResponse(principal, csrfToken);
 	}
 
 	public void logout(HttpServletRequest request) {
@@ -64,8 +80,7 @@ public class AccessService {
 	}
 
 	public SessionResponse currentSession(String csrfToken) {
-		OwnerPrincipal principal = currentPrincipal();
-		return new SessionResponse(principal.ownerId().toString(), principal.role(), csrfToken);
+		return sessionResponse(currentPrincipal(), csrfToken);
 	}
 
 	public static OwnerPrincipal currentPrincipal() {
@@ -76,12 +91,11 @@ public class AccessService {
 		throw new InvalidCredentialsException();
 	}
 
-	private void startSession(OwnerRecord owner, HttpServletRequest request, HttpServletResponse response) {
-		OwnerPrincipal principal = new OwnerPrincipal(owner.id(), owner.email(), owner.role());
+	private void startSession(OwnerPrincipal principal, HttpServletRequest request, HttpServletResponse response) {
 		UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
 			principal,
 			null,
-			List.of(new SimpleGrantedAuthority("ROLE_" + owner.role()))
+			List.of(new SimpleGrantedAuthority("ROLE_" + principal.role()))
 		);
 		SecurityContext context = SecurityContextHolder.createEmptyContext();
 		context.setAuthentication(authentication);
@@ -89,8 +103,10 @@ public class AccessService {
 		securityContextRepository.saveContext(context, request, response);
 	}
 
-	private static SessionResponse sessionResponse(OwnerRecord owner, String csrfToken) {
-		return new SessionResponse(owner.id().toString(), owner.role(), csrfToken);
+	private static SessionResponse sessionResponse(OwnerPrincipal principal, String csrfToken) {
+		String ownerId = principal.ownerId() != null ? principal.ownerId().toString() : null;
+		String institutionId = principal.institutionId() != null ? principal.institutionId().toString() : null;
+		return new SessionResponse(ownerId, institutionId, principal.role(), csrfToken);
 	}
 
 }

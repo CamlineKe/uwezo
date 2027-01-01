@@ -19,7 +19,7 @@ public final class AuthRequests {
 			@NotBlank String password) {
 	}
 
-	public record SessionResponse(String ownerId, String role, String csrfToken) {
+	public record SessionResponse(String ownerId, String institutionId, String role, String csrfToken) {
 	}
 
 }
