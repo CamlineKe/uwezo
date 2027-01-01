@@ -1,0 +1,137 @@
+<main class="page-shell">
+  <app-page-header title="Profile">
+    <button
+      type="button"
+      class="time-toggle"
+      [attr.aria-pressed]="useLocalTime()"
+      (click)="toggleTimeZone()"
+    >
+      {{ useLocalTime() ? 'Local time' : 'UTC' }}
+    </button>
+  </app-page-header>
+
+  @if (fetchState() === 'loading') {
+    <div class="skeleton" aria-busy="true" aria-label="Loading Profile"></div>
+  }
+
+  @if (loadError()) {
+    <app-alert>
+      {{ loadError() }}
+      <app-button variant="secondary" (click)="load()">Retry</app-button>
+    </app-alert>
+  }
+
+  @if (consentClosed()) {
+    <section class="closed-state" aria-label="Consent required">
+      <app-status-badge label="Consent required" tone="warning" />
+      <h2>Consent required</h2>
+      <p class="closed-copy">{{ closedDetail() }}</p>
+      <p class="closed-note">
+        The share stays closed until an MSME owner grants live Consent for your
+        institution.
+      </p>
+      <app-button variant="secondary" (click)="load()">Retry</app-button>
+    </section>
+  }
+
+  @if (!consentClosed() && profiles().length > 1) {
+    <section class="section" aria-label="Consented profiles">
+      <h2>Consented profiles</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Financing-readiness profiles with live Consent</caption>
+          <thead>
+            <tr>
+              <th>Business</th>
+              <th>Period</th>
+              <th>Purpose</th>
+              <th>Status</th>
+              <th>Expires</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of profiles(); track item.consentId) {
+              <tr [class.is-selected]="selected()?.consentId === item.consentId">
+                <td>{{ item.profile.businessName }}</td>
+                <td>{{ item.profile.period }}</td>
+                <td>{{ item.purpose }}</td>
+                <td>
+                  <app-status-badge
+                    [label]="item.profile.status"
+                    [tone]="statusTone(item.profile.status)"
+                  />
+                </td>
+                <td class="tabular-nums">{{ formatTimestamp(item.expiresAt) }}</td>
+                <td>
+                  <app-button
+                    variant="secondary"
+                    (click)="viewProfile(item.profile.id)"
+                  >
+                    {{ selected()?.consentId === item.consentId ? 'Viewing' : 'View' }}
+                  </app-button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (!consentClosed() && selected(); as item) {
+    <section class="snapshot" aria-label="Consented profile snapshot">
+      <div class="snapshot-header">
+        <div>
+          <h2>{{ item.profile.businessName }}</h2>
+          <p class="snapshot-meta">
+            Purpose: {{ item.purpose }} |
+            Expires: <span class="tabular-nums">{{ formatTimestamp(item.expiresAt) }}</span>
+          </p>
+          <p class="snapshot-meta">
+            Period: {{ item.profile.period }} |
+            Transactions: <span class="tabular-nums">{{ item.profile.transactionCount }}</span> |
+            Generated: <span class="tabular-nums">{{ formatTimestamp(item.profile.generatedAt) }}</span>
+          </p>
+        </div>
+        <app-status-badge
+          [label]="item.profile.status"
+          [tone]="statusTone(item.profile.status)"
+        />
+      </div>
+
+      <app-alert tone="info">
+        Immutable Financing-readiness snapshot. Raw Transactions are not shared.
+      </app-alert>
+
+      <div class="kpis" aria-label="Cash flow">
+        <app-metric-card
+          label="Inflows"
+          [value]="moneyLabel(item.profile.cashFlow.inflows)"
+        />
+        <app-metric-card
+          label="Outflows"
+          [value]="moneyLabel(item.profile.cashFlow.outflows)"
+        />
+        <app-metric-card
+          label="Net Cash flow"
+          [value]="moneyLabel(item.profile.cashFlow.net)"
+        />
+      </div>
+
+      <section class="section" aria-label="Indicators">
+        <h3>Financial health</h3>
+        <ul class="indicators">
+          @for (indicator of item.profile.indicators; track indicator.name) {
+            <li>
+              <span>{{ indicator.name }}</span>
+              <strong class="tabular-nums">
+                {{ indicatorLabel(indicator.name, indicator.value) }}
+              </strong>
+            </li>
+          }
+        </ul>
+      </section>
+    </section>
+  }
+</main>

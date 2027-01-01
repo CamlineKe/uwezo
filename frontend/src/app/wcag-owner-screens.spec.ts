@@ -19,9 +19,20 @@ import { openOverview, sampleDashboard } from './overview/overview-ui.support';
 import { openTransactions, sampleTransaction } from './transactions/transactions-ui.support';
 
 const BUSINESS_ID = '11111111-1111-1111-1111-111111111111';
+const PROFILE_ID = '33333333-3333-3333-3333-333333333333';
+const INSTITUTION_ID = '55555555-5555-5555-5555-555555555555';
+
 const SESSION: SessionRecord = {
   ownerId: BUSINESS_ID,
+  institutionId: null,
   role: 'MSME_OWNER',
+  csrfToken: 'csrf-token',
+};
+
+const INSTITUTION_SESSION: SessionRecord = {
+  ownerId: null,
+  institutionId: INSTITUTION_ID,
+  role: 'FINANCIAL_INSTITUTION',
   csrfToken: 'csrf-token',
 };
 
@@ -168,7 +179,107 @@ describe('WcagOwnerScreensTest', () => {
     ]);
   });
 
-  it('renders the sidebar landmark, collapsed mark, and <= 5 mobile nav items', async () => {
+  it('gives Readiness a heading, period legend, caption, and status badge', async () => {
+    const harness = await RouterTestingHarness.create();
+    const nav = harness.navigateByUrl(`/businesses/${BUSINESS_ID}/readiness`);
+    (await takeRequest(http, 'https://localhost:8443/api/auth/session')).flush(SESSION);
+    await nav;
+    (
+      await takeRequest(
+        http,
+        `https://localhost:8443/api/businesses/${BUSINESS_ID}/profiles`,
+      )
+    ).flush([
+      {
+        id: PROFILE_ID,
+        businessId: BUSINESS_ID,
+        businessName: 'Kiosk One',
+        period: 'month',
+        transactionCount: 0,
+        status: 'Incomplete',
+        cashFlow: { period: 'month', inflows: '0.00', outflows: '0.00', net: '0.00' },
+        indicators: [{ name: 'Liquidity', value: 'N/A (Missing)' }],
+        generatedAt: '2027-01-01T10:00:00Z',
+      },
+    ]);
+    await harness.fixture.whenStable();
+
+    const root = harness.routeNativeElement;
+    assertHeading(root, 'Readiness');
+    expect(root?.querySelector('fieldset legend')?.textContent?.trim()).toBe('Period');
+    expect(root?.querySelector('caption')?.textContent).toContain(
+      'Immutable Financing-readiness profile snapshots',
+    );
+    assertTableHeaders(root, ['Generated at', 'Period', 'Transactions', 'Status', 'Action']);
+    expect(root?.textContent).toContain('Incomplete');
+  });
+
+  it('gives Consent a heading, labeled fields, table caption, and revoke modal', async () => {
+    const harness = await RouterTestingHarness.create();
+    const nav = harness.navigateByUrl(`/businesses/${BUSINESS_ID}/consent`);
+    (await takeRequest(http, 'https://localhost:8443/api/auth/session')).flush(SESSION);
+    await nav;
+    (
+      await takeRequest(
+        http,
+        `https://localhost:8443/api/businesses/${BUSINESS_ID}/profiles`,
+      )
+    ).flush([
+      {
+        id: PROFILE_ID,
+        businessId: BUSINESS_ID,
+        businessName: 'Kiosk One',
+        period: 'month',
+        transactionCount: 4,
+        status: 'Generated',
+        cashFlow: { period: 'month', inflows: '100.00', outflows: '20.00', net: '80.00' },
+        indicators: [{ name: 'Liquidity', value: '80.00' }],
+        generatedAt: '2027-01-01T10:00:00Z',
+      },
+    ]);
+    (await takeRequest(http, 'https://localhost:8443/api/institutions')).flush([
+      { id: INSTITUTION_ID, code: 'SANDBOX_BANK', name: 'Sandbox Bank' },
+    ]);
+    (
+      await takeRequest(
+        http,
+        `https://localhost:8443/api/businesses/${BUSINESS_ID}/consents`,
+      )
+    ).flush([
+      {
+        id: '66666666-6666-6666-6666-666666666666',
+        businessId: BUSINESS_ID,
+        profileId: PROFILE_ID,
+        institutionId: INSTITUTION_ID,
+        institutionName: 'Sandbox Bank',
+        purpose: 'Working capital review',
+        status: 'Live',
+        grantedAt: '2027-01-01T10:00:00Z',
+        expiresAt: '2027-01-31T10:00:00Z',
+        revokedAt: null,
+      },
+    ]);
+    await harness.fixture.whenStable();
+
+    const root = harness.routeNativeElement;
+    assertHeading(root, 'Consent');
+    assertLabeledInput(root, 'consent-profile', 'Profile snapshot');
+    assertLabeledInput(root, 'consent-institution', 'Financial institution');
+    assertLabeledInput(root, 'consent-purpose', 'Purpose');
+    expect(root?.querySelector('caption')?.textContent).toContain(
+      'Granted Consents and effective status',
+    );
+    assertTableHeaders(root, [
+      'Institution',
+      'Profile',
+      'Purpose',
+      'Status',
+      'Expires',
+      'Action',
+    ]);
+  });
+
+  it('renders the owner sidebar landmark, collapsed mark, and <= 5 mobile nav items', async () => {
     const session = TestBed.inject(SessionStore);
     const router = TestBed.inject(Router);
     session.accept(SESSION);
@@ -195,11 +306,22 @@ describe('WcagOwnerScreensTest', () => {
       'Overview',
       'Transactions',
       'Connections',
+      'Readiness',
+      'Consent',
     ]);
 
-    const mobileLinks = root.querySelectorAll('nav.mobile-nav a');
+    const mobileLinks = [...root.querySelectorAll('nav.mobile-nav a')].map((link) =>
+      link.textContent?.trim(),
+    );
     expect(mobileLinks.length).toBeGreaterThan(0);
     expect(mobileLinks.length).toBeLessThanOrEqual(5);
+    expect(mobileLinks).toEqual([
+      'Overview',
+      'Transactions',
+      'Connections',
+      'Readiness',
+      'Consent',
+    ]);
 
     const toggle = root.querySelector('.collapse-toggle');
     expect(toggle?.getAttribute('aria-expanded')).toBe('true');
@@ -213,6 +335,37 @@ describe('WcagOwnerScreensTest', () => {
     expect(root.querySelector('.app-shell')?.classList.contains('is-collapsed')).toBe(
       true,
     );
+  });
+
+  it('redirects institutions to /portal/profile and renders Profile only in the sidebar', async () => {
+    const session = TestBed.inject(SessionStore);
+    const router = TestBed.inject(Router);
+    session.accept(INSTITUTION_SESSION);
+
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/businesses');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    (
+      await takeRequest(http, 'https://localhost:8443/api/portal/profiles')
+    ).flush([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/portal/profile');
+    const root = fixture.nativeElement as HTMLElement;
+    const sidebarNav = root.querySelector('aside.sidebar nav[aria-label="Institution"]');
+    expect(sidebarNav).toBeTruthy();
+    const desktopLinks = [...(sidebarNav?.querySelectorAll('a') ?? [])].map((link) =>
+      link.textContent?.trim(),
+    );
+    expect(desktopLinks).toEqual(['Profile']);
+
+    const mobileLinks = [...root.querySelectorAll('nav.mobile-nav a')].map((link) =>
+      link.textContent?.trim(),
+    );
+    expect(mobileLinks).toEqual(['Profile']);
+    assertHeading(root, 'Profile');
   });
 });
 

@@ -1,0 +1,179 @@
+<main class="page-shell">
+  <app-page-header title="Readiness">
+    <button
+      type="button"
+      class="time-toggle"
+      [attr.aria-pressed]="useLocalTime()"
+      (click)="toggleTimeZone()"
+    >
+      {{ useLocalTime() ? 'Local time' : 'UTC' }}
+    </button>
+  </app-page-header>
+
+  <section class="panel" aria-labelledby="generate-heading">
+    <h2 id="generate-heading">Generate snapshot</h2>
+    <form class="generate-form" [formGroup]="form" (ngSubmit)="generate()">
+      <fieldset class="period-group">
+        <legend>Period</legend>
+        <label class="radio-option" for="readiness-period-day">
+          <input
+            id="readiness-period-day"
+            type="radio"
+            value="day"
+            formControlName="period"
+          />
+          <span>Day</span>
+        </label>
+        <label class="radio-option" for="readiness-period-week">
+          <input
+            id="readiness-period-week"
+            type="radio"
+            value="week"
+            formControlName="period"
+          />
+          <span>Week</span>
+        </label>
+        <label class="radio-option" for="readiness-period-month">
+          <input
+            id="readiness-period-month"
+            type="radio"
+            value="month"
+            formControlName="period"
+          />
+          <span>Month</span>
+        </label>
+      </fieldset>
+      <app-button
+        type="submit"
+        [busy]="submitting()"
+        [disabled]="submitting()"
+      >
+        {{ submitting() ? 'Saving...' : 'Generate profile' }}
+      </app-button>
+    </form>
+  </section>
+
+  @if (actionError()) {
+    <app-alert>{{ actionError() }}</app-alert>
+  }
+
+  @if (actionNotice()) {
+    <app-alert tone="success">{{ actionNotice() }}</app-alert>
+  }
+
+  @if (fetchState() === 'loading') {
+    <div class="skeleton" aria-busy="true" aria-label="Loading Readiness"></div>
+  }
+
+  @if (loadError()) {
+    <app-alert>
+      {{ loadError() }}
+      <app-button variant="secondary" (click)="load()">Retry</app-button>
+    </app-alert>
+  }
+
+  @if (fetchState() === 'ready' && profiles().length === 0) {
+    <p class="empty-state">
+      No Financing-readiness profile is generated yet. Choose a period and
+      generate your first immutable snapshot.
+    </p>
+  }
+
+  @if (selectedProfile(); as active) {
+    <section class="snapshot" aria-label="Selected profile snapshot">
+      <div class="snapshot-header">
+        <div>
+          <h2>{{ active.businessName }} snapshot</h2>
+          <p class="snapshot-meta">
+            Period: {{ active.period }} |
+            Transactions: <span class="tabular-nums">{{ active.transactionCount }}</span> |
+            Generated: <span class="tabular-nums">{{ formatTimestamp(active.generatedAt) }}</span>
+          </p>
+        </div>
+        <app-status-badge
+          [label]="active.status"
+          [tone]="statusTone(active.status)"
+        />
+      </div>
+
+      @if (active.status === 'Incomplete') {
+        <app-alert tone="info">
+          This snapshot is marked Incomplete because zero Transactions were
+          recorded for this period. You may still share it through Consent.
+        </app-alert>
+      }
+
+      <div class="kpis" aria-label="Cash flow">
+        <app-metric-card
+          label="Inflows"
+          [value]="moneyLabel(active.cashFlow.inflows)"
+        />
+        <app-metric-card
+          label="Outflows"
+          [value]="moneyLabel(active.cashFlow.outflows)"
+        />
+        <app-metric-card
+          label="Net Cash flow"
+          [value]="moneyLabel(active.cashFlow.net)"
+        />
+      </div>
+
+      <section class="section" aria-label="Indicators">
+        <h3>Financial health</h3>
+        <ul class="indicators">
+          @for (indicator of active.indicators; track indicator.name) {
+            <li>
+              <span>{{ indicator.name }}</span>
+              <strong class="tabular-nums">
+                {{ indicatorLabel(indicator.name, indicator.value) }}
+              </strong>
+            </li>
+          }
+        </ul>
+      </section>
+    </section>
+  }
+
+  @if (profiles().length > 0) {
+    <section class="section" aria-label="Profile version history">
+      <h2>Version history</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Immutable Financing-readiness profile snapshots</caption>
+          <thead>
+            <tr>
+              <th>Generated at</th>
+              <th>Period</th>
+              <th>Transactions</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (profile of profiles(); track profile.id) {
+              <tr [class.is-selected]="selectedProfile()?.id === profile.id">
+                <td class="tabular-nums">{{ formatTimestamp(profile.generatedAt) }}</td>
+                <td>{{ profile.period }}</td>
+                <td class="tabular-nums">{{ profile.transactionCount }}</td>
+                <td>
+                  <app-status-badge
+                    [label]="profile.status"
+                    [tone]="statusTone(profile.status)"
+                  />
+                </td>
+                <td>
+                  <app-button
+                    variant="secondary"
+                    (click)="selectProfile(profile.id)"
+                  >
+                    {{ selectedProfile()?.id === profile.id ? 'Viewing' : 'View' }}
+                  </app-button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</main>

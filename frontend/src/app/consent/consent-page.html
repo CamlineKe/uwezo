@@ -1,0 +1,228 @@
+<main class="page-shell">
+  <app-page-header title="Consent">
+    <button
+      type="button"
+      class="time-toggle"
+      [attr.aria-pressed]="useLocalTime()"
+      (click)="toggleTimeZone()"
+    >
+      {{ useLocalTime() ? 'Local time' : 'UTC' }}
+    </button>
+  </app-page-header>
+
+  @if (fetchState() === 'loading') {
+    <div class="skeleton" aria-busy="true" aria-label="Loading Consent"></div>
+  }
+
+  @if (loadError()) {
+    <app-alert>
+      {{ loadError() }}
+      <app-button variant="secondary" (click)="load()">Retry</app-button>
+    </app-alert>
+  }
+
+  @if (formError()) {
+    <app-alert>{{ formError() }}</app-alert>
+  }
+
+  @if (notice()) {
+    <app-alert tone="success">{{ notice() }}</app-alert>
+  }
+
+  @if (fetchState() !== 'loading' && profiles().length === 0 && !loadError()) {
+    <section class="panel" aria-label="No profile available">
+      <h2>No Financing-readiness profile yet</h2>
+      <p class="empty-state">
+        Generate an immutable snapshot on Readiness before granting Consent.
+      </p>
+      <a class="inline-link" [routerLink]="['/businesses', businessId, 'readiness']">
+        Go to Readiness
+      </a>
+    </section>
+  }
+
+  @if (profiles().length > 0) {
+    <section class="panel" aria-labelledby="grant-consent-heading">
+      <h2 id="grant-consent-heading">Grant Consent</h2>
+      <form class="grant-form" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-grid">
+          <app-field
+            label="Profile snapshot"
+            inputId="consent-profile"
+            helper="Consent binds to one immutable profile version."
+            [error]="profileError()"
+          >
+            <select id="consent-profile" formControlName="profileId">
+              @for (profile of profiles(); track profile.id) {
+                <option [value]="profile.id">{{ profileLabel(profile) }}</option>
+              }
+            </select>
+          </app-field>
+
+          <app-field
+            label="Financial institution"
+            inputId="consent-institution"
+            helper="Choose the sandbox institution allowed to view this profile."
+            [error]="institutionError()"
+          >
+            <select id="consent-institution" formControlName="institutionId">
+              @for (institution of institutions(); track institution.id) {
+                <option [value]="institution.id">{{ institution.name }}</option>
+              }
+            </select>
+          </app-field>
+        </div>
+
+        <app-field
+          label="Purpose"
+          inputId="consent-purpose"
+          helper="State why you are sharing this snapshot."
+          [error]="purposeError()"
+        >
+          <input
+            id="consent-purpose"
+            type="text"
+            formControlName="purpose"
+            placeholder="Working capital review"
+            autocomplete="off"
+          />
+        </app-field>
+
+        <fieldset class="duration-group">
+          <legend>Duration</legend>
+          <label class="radio-option" for="duration-7">
+            <input id="duration-7" type="radio" value="7" formControlName="durationMode" />
+            <span>7 days</span>
+          </label>
+          <label class="radio-option" for="duration-30">
+            <input id="duration-30" type="radio" value="30" formControlName="durationMode" />
+            <span>30 days</span>
+          </label>
+          <label class="radio-option" for="duration-90">
+            <input id="duration-90" type="radio" value="90" formControlName="durationMode" />
+            <span>90 days</span>
+          </label>
+          <label class="radio-option" for="duration-custom">
+            <input
+              id="duration-custom"
+              type="radio"
+              value="custom"
+              formControlName="durationMode"
+            />
+            <span>End date</span>
+          </label>
+        </fieldset>
+
+        @if (form.controls.durationMode.value === 'custom') {
+          <app-field
+            label="End date"
+            inputId="consent-expires-at"
+            helper="Pick a future date and time."
+            [error]="expiresAtError()"
+          >
+            <input
+              id="consent-expires-at"
+              type="datetime-local"
+              formControlName="expiresAt"
+            />
+          </app-field>
+        }
+
+        <div class="form-actions">
+          <app-button
+            type="submit"
+            [busy]="submitting()"
+            [disabled]="submitting()"
+          >
+            {{ submitting() ? 'Saving...' : 'Grant Consent' }}
+          </app-button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="section" aria-label="Consent history">
+    <h2>Consent history</h2>
+
+    @if (fetchState() === 'ready' && consents().length === 0) {
+      <p class="empty-state">
+        No Consent has been granted yet. Shared snapshots stay closed until you
+        grant Consent.
+      </p>
+    }
+
+    @if (consents().length > 0) {
+      <div class="table-wrap">
+        <table>
+          <caption>Granted Consents and effective status</caption>
+          <thead>
+            <tr>
+              <th>Institution</th>
+              <th>Profile</th>
+              <th>Purpose</th>
+              <th>Status</th>
+              <th>Expires</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (consent of consents(); track consent.id) {
+              <tr>
+                <td>{{ consent.institutionName }}</td>
+                <td>{{ profileSummary(consent.profileId) }}</td>
+                <td>{{ consent.purpose }}</td>
+                <td>
+                  <app-status-badge
+                    [label]="consent.status"
+                    [tone]="statusTone(consent.status)"
+                  />
+                </td>
+                <td class="tabular-nums">{{ formatTimestamp(consent.expiresAt) }}</td>
+                <td>
+                  @if (consent.status === 'Live') {
+                    <app-button
+                      variant="secondary"
+                      (click)="openRevoke(consent)"
+                    >
+                      Revoke
+                    </app-button>
+                  } @else {
+                    <span class="muted-cell">Closed</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>
+
+@if (revokeTarget(); as target) {
+  <app-modal
+    title="Revoke Consent"
+    titleId="revoke-consent-title"
+    (closed)="closeRevoke()"
+  >
+    <p class="modal-copy">
+      Revoke Consent for <strong>{{ target.institutionName }}</strong>
+      ({{ target.purpose }})? The institution immediately loses access to this
+      Financing-readiness profile snapshot.
+    </p>
+    <div class="modal-actions">
+      <app-button variant="secondary" type="button" (click)="closeRevoke()">
+        Cancel
+      </app-button>
+      <app-button
+        variant="destructive"
+        type="button"
+        [busy]="revoking()"
+        [disabled]="revoking()"
+        (click)="confirmRevoke()"
+      >
+        {{ revoking() ? 'Saving...' : 'Revoke Consent' }}
+      </app-button>
+    </div>
+  </app-modal>
+}

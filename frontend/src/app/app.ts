@@ -50,7 +50,23 @@ export class App {
   readonly activeBusinessId = computed(() =>
     extractBusinessId(this.currentUrl()),
   );
+  readonly homeRoute = computed(() =>
+    this.session.isInstitution() ? '/portal/profile' : '/businesses',
+  );
+  readonly navAriaLabel = computed(() =>
+    this.session.isInstitution() ? 'Institution' : 'Owner',
+  );
   readonly navItems = computed<readonly NavItem[]>(() => {
+    if (this.session.isInstitution()) {
+      return [
+        {
+          label: 'Profile',
+          icon: 'profile',
+          commands: ['/portal/profile'],
+          exact: false,
+        },
+      ];
+    }
     const businessId = this.activeBusinessId();
     const items: NavItem[] = [
       {
@@ -80,9 +96,25 @@ export class App {
           commands: ['/businesses', businessId, 'connections'],
           exact: false,
         },
+        {
+          label: 'Readiness',
+          icon: 'readiness',
+          commands: ['/businesses', businessId, 'readiness'],
+          exact: false,
+        },
+        {
+          label: 'Consent',
+          icon: 'consent',
+          commands: ['/businesses', businessId, 'consent'],
+          exact: false,
+        },
       );
     }
     return items;
+  });
+  readonly mobileNavItems = computed<readonly NavItem[]>(() => {
+    const items = this.navItems();
+    return items.length > 5 ? items.slice(-5) : items;
   });
 
   toggleSidebar(): void {

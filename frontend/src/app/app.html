@@ -4,7 +4,7 @@
   <div class="app-shell" [class.is-collapsed]="sidebarCollapsed()">
     <aside class="sidebar">
       <div class="sidebar-top">
-        <a class="wordmark" routerLink="/businesses">
+        <a class="wordmark" [routerLink]="homeRoute()">
           @if (sidebarCollapsed()) {
             <span class="wordmark-mark" aria-hidden="true">U</span>
             <span class="sr-only">Uwezo</span>
@@ -24,7 +24,7 @@
         </button>
       </div>
 
-      <nav class="sidebar-nav" aria-label="Owner">
+      <nav class="sidebar-nav" [attr.aria-label]="navAriaLabel()">
         @for (item of navItems(); track item.label) {
           <a
             class="nav-link"
@@ -60,7 +60,7 @@
 
     <div class="content-column">
       <header class="mobile-topbar">
-        <a class="wordmark" routerLink="/businesses">Uwezo</a>
+        <a class="wordmark" [routerLink]="homeRoute()">Uwezo</a>
         <button type="button" class="mobile-logout" (click)="logout()">
           Log out
         </button>
@@ -71,8 +71,8 @@
       </div>
     </div>
 
-    <nav class="mobile-nav" aria-label="Owner mobile">
-      @for (item of navItems(); track item.label) {
+    <nav class="mobile-nav" [attr.aria-label]="navAriaLabel() + ' mobile'">
+      @for (item of mobileNavItems(); track item.label) {
         <a
           class="mobile-nav-link"
           [routerLink]="item.commands"

@@ -10,9 +10,12 @@ export type SessionState =
   | 'reauth-challenge'
   | 'signed-out';
 
+export type SessionRole = 'MSME_OWNER' | 'FINANCIAL_INSTITUTION';
+
 export interface SessionRecord {
-  ownerId: string;
-  role: 'MSME_OWNER';
+  ownerId: string | null;
+  institutionId: string | null;
+  role: SessionRole;
   csrfToken: string;
 }
 
@@ -27,6 +30,13 @@ export class SessionStore {
   readonly state = this.stateSignal.asReadonly();
   readonly session = this.sessionSignal.asReadonly();
   readonly authenticated = computed(() => this.stateSignal() === 'authenticated');
+  readonly role = computed<SessionRole | null>(
+    () => this.sessionSignal()?.role ?? null,
+  );
+  readonly isOwner = computed(() => this.role() === 'MSME_OWNER');
+  readonly isInstitution = computed(
+    () => this.role() === 'FINANCIAL_INSTITUTION',
+  );
   readonly csrfToken = computed(() => this.sessionSignal()?.csrfToken ?? '');
 
   bootstrap(): Promise<void> {
@@ -75,18 +85,41 @@ export function parseSession(payload: unknown): SessionRecord {
   if (!isRecord(payload)) {
     throw new Error('Session payload is invalid.');
   }
-  const ownerId = payload['ownerId'];
   const role = payload['role'];
   const csrfToken = payload['csrfToken'];
+  const ownerId = readNullableId(payload['ownerId']);
+  const institutionId = readNullableId(payload['institutionId']);
+
   if (
-    typeof ownerId !== 'string' ||
-    role !== 'MSME_OWNER' ||
+    !isRole(role) ||
     typeof csrfToken !== 'string' ||
-    csrfToken.length === 0
+    csrfToken.length === 0 ||
+    ownerId === undefined ||
+    institutionId === undefined
   ) {
     throw new Error('Session payload is invalid.');
   }
-  return { ownerId, role, csrfToken };
+  if (role === 'MSME_OWNER' && !ownerId) {
+    throw new Error('Session payload is invalid.');
+  }
+  if (role === 'FINANCIAL_INSTITUTION' && !institutionId) {
+    throw new Error('Session payload is invalid.');
+  }
+  return { ownerId, institutionId, role, csrfToken };
+}
+
+function readNullableId(value: unknown): string | null | undefined {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  if (typeof value === 'string' && value.length > 0) {
+    return value;
+  }
+  return undefined;
+}
+
+function isRole(value: unknown): value is SessionRole {
+  return value === 'MSME_OWNER' || value === 'FINANCIAL_INSTITUTION';
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
