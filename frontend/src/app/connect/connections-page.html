@@ -1,0 +1,96 @@
+<main class="page">
+  <header class="page-header">
+    <h1>Connections</h1>
+    <div class="page-actions">
+      <a routerLink="/businesses">Businesses</a>
+      <app-button (click)="openConnect()">Connect</app-button>
+    </div>
+  </header>
+
+  @if (fetchState() === 'loading') {
+    <div class="skeleton" aria-busy="true" aria-label="Loading Connections"></div>
+  }
+
+  @if (listError()) {
+    <app-alert>
+      {{ listError() }}
+      <app-button variant="secondary" (click)="load()">Retry</app-button>
+    </app-alert>
+  }
+
+  @if (fetchState() === 'ready' && connections().length === 0) {
+    <p>No Provider connection is recorded yet.</p>
+  }
+
+  @if (connections().length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>Financial provider</th>
+          <th>Account</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (connection of connections(); track connection.id) {
+          <tr>
+            <td>{{ connection.providerCode }}</td>
+            <td>{{ connection.accountRef }}</td>
+            <td>{{ connection.status }}</td>
+            <td>
+              @if (connection.status === 'Disconnected') {
+                <app-button
+                  variant="secondary"
+                  [busy]="reconnectingId() === connection.id"
+                  [disabled]="submitting()"
+                  (click)="reconnect(connection)"
+                >
+                  {{ reconnectingId() === connection.id ? 'Saving...' : 'Reconnect' }}
+                </app-button>
+              } @else {
+                <app-button variant="secondary" (click)="disconnect(connection)">
+                  Disconnect
+                </app-button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</main>
+
+@if (modalOpen()) {
+  <app-modal title="Connect" titleId="connect-title" (closed)="closeConnect()">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (formError()) {
+        <app-alert>{{ formError() }}</app-alert>
+      }
+      <app-field
+        label="Financial provider"
+        inputId="provider-code"
+        helper="Use MPESA or BANK."
+        [error]="providerError()"
+      >
+        <input id="provider-code" type="text" formControlName="providerCode" autocomplete="off">
+      </app-field>
+      <app-field
+        label="Account"
+        inputId="account-ref"
+        helper="Use a seeded sandbox Account."
+        [error]="accountError()"
+      >
+        <input id="account-ref" type="text" formControlName="accountRef" autocomplete="off">
+      </app-field>
+      <div class="modal-actions">
+        <app-button variant="secondary" type="button" (click)="closeConnect()">
+          Cancel
+        </app-button>
+        <app-button type="submit" [busy]="submitting()" [disabled]="submitting()">
+          {{ submitting() ? 'Saving...' : 'Connect' }}
+        </app-button>
+      </div>
+    </form>
+  </app-modal>
+}

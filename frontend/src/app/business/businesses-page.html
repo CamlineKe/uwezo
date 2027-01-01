@@ -23,12 +23,16 @@
       <thead>
         <tr>
           <th>Business</th>
+          <th>Connections</th>
         </tr>
       </thead>
       <tbody>
         @for (business of businesses(); track business.id) {
           <tr>
             <td>{{ business.name }}</td>
+            <td>
+              <a [routerLink]="['/businesses', business.id, 'connections']">Connections</a>
+            </td>
           </tr>
         }
       </tbody>

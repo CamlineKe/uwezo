@@ -15,6 +15,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import ke.uwezo.backend.access.DuplicateEmailException;
 import ke.uwezo.backend.access.InvalidCredentialsException;
 import ke.uwezo.backend.api.ProblemWriter.FieldError;
+import ke.uwezo.backend.connect.ConnectBlockedException;
+import ke.uwezo.backend.connect.ConnectionNotFoundException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -48,6 +50,27 @@ public class ApiExceptionHandler {
 			InvalidCredentialsException ex,
 			HttpServletRequest request) {
 		return problem(HttpStatus.UNAUTHORIZED, "unauthenticated", "Unauthenticated", "Email or password is invalid", request, List.of());
+	}
+
+	@ExceptionHandler(ConnectBlockedException.class)
+	ResponseEntity<ProblemDetail> handleConnectBlocked(
+			ConnectBlockedException ex,
+			HttpServletRequest request) {
+		return problem(
+			HttpStatus.UNPROCESSABLE_ENTITY,
+			"connect-blocked",
+			"Connect blocked",
+			"Account or Financial provider is missing",
+			request,
+			ex.errors()
+		);
+	}
+
+	@ExceptionHandler(ConnectionNotFoundException.class)
+	ResponseEntity<ProblemDetail> handleConnectionNotFound(
+			ConnectionNotFoundException ex,
+			HttpServletRequest request) {
+		return problem(HttpStatus.NOT_FOUND, "not-found", "Not found", "The record is missing", request, List.of());
 	}
 
 	private static ResponseEntity<ProblemDetail> problem(

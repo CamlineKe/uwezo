@@ -1,6 +1,7 @@
 package ke.uwezo.backend.business;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,6 +27,21 @@ public class BusinessRepository {
 			name
 		);
 		return new BusinessRecord(id, name);
+	}
+
+	public Optional<BusinessRecord> findByIdAndOwnerId(UUID id, UUID ownerId) {
+		List<BusinessRecord> rows = jdbcTemplate.query(
+			"""
+			SELECT id, name
+			FROM business
+			WHERE id = ?
+			  AND owner_id = ?
+			""",
+			(rs, rowNum) -> new BusinessRecord(rs.getObject("id", UUID.class), rs.getString("name")),
+			id,
+			ownerId
+		);
+		return rows.stream().findFirst();
 	}
 
 	public List<BusinessRecord> findByOwnerId(UUID ownerId) {

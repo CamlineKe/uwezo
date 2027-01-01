@@ -23,11 +23,11 @@ class SchemaMigrationTest {
 			SELECT COUNT(*)
 			FROM flyway_schema_history
 			WHERE success = TRUE
-			  AND version IN ('1', '2')
+			  AND version IN ('1', '2', '3')
 			""",
 			Integer.class
 		);
-		assertEquals(2, applied);
+		assertEquals(3, applied);
 	}
 
 	@Test

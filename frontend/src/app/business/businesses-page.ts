@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { DirtyForm } from '../core/session.guard';
 import { fieldMessage, readProblem } from '../core/problem';
@@ -19,7 +20,7 @@ type FetchState = 'idle' | 'loading' | 'ready' | 'revalidating' | 'error';
 
 @Component({
   selector: 'app-businesses-page',
-  imports: [ReactiveFormsModule, Alert, Button, Field],
+  imports: [ReactiveFormsModule, RouterLink, Alert, Button, Field],
   templateUrl: './businesses-page.html',
   styleUrl: './businesses-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

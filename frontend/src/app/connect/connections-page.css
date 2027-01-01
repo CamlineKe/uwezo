@@ -1,0 +1,48 @@
+.page {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+.page-header,
+.page-actions,
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.page-actions,
+.modal-actions {
+  justify-content: flex-end;
+}
+
+.skeleton {
+  min-height: 96px;
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+th {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+form {
+  display: grid;
+  gap: var(--space-4);
+}

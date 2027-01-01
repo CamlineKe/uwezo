@@ -1,0 +1,12 @@
+<div class="scrim" (click)="closed.emit()">
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="titleId()"
+    (click)="$event.stopPropagation()"
+  >
+    <h2 [id]="titleId()">{{ title() }}</h2>
+    <ng-content />
+  </div>
+</div>
