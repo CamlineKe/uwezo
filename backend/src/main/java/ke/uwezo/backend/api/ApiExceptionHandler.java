@@ -18,6 +18,9 @@ import ke.uwezo.backend.api.ProblemWriter.FieldError;
 import ke.uwezo.backend.connect.ConnectBlockedException;
 import ke.uwezo.backend.connect.ConnectionNotFoundException;
 import ke.uwezo.backend.category.CategoryNotFoundException;
+import ke.uwezo.backend.consent.ConsentService.ConsentConflictException;
+import ke.uwezo.backend.consent.ConsentService.ConsentRequiredException;
+import ke.uwezo.backend.consent.ConsentService.ConsentValidationException;
 import ke.uwezo.backend.ingest.IngestBlockedException;
 import ke.uwezo.backend.ingest.IngestConnectionNotFoundException;
 import ke.uwezo.backend.ingest.InvalidCallbackException;
@@ -164,6 +167,48 @@ public class ApiExceptionHandler {
 			"The callback wait expired",
 			request,
 			List.of()
+		);
+	}
+
+	@ExceptionHandler(ConsentRequiredException.class)
+	ResponseEntity<ProblemDetail> handleConsentRequired(
+			ConsentRequiredException ex,
+			HttpServletRequest request) {
+		return problem(
+			HttpStatus.FORBIDDEN,
+			"consent-required",
+			"Consent required",
+			ex.getMessage(),
+			request,
+			List.of()
+		);
+	}
+
+	@ExceptionHandler(ConsentConflictException.class)
+	ResponseEntity<ProblemDetail> handleConsentConflict(
+			ConsentConflictException ex,
+			HttpServletRequest request) {
+		return problem(
+			HttpStatus.CONFLICT,
+			"consent-conflict",
+			"Consent conflict",
+			ex.getMessage(),
+			request,
+			List.of()
+		);
+	}
+
+	@ExceptionHandler(ConsentValidationException.class)
+	ResponseEntity<ProblemDetail> handleConsentValidation(
+			ConsentValidationException ex,
+			HttpServletRequest request) {
+		return problem(
+			HttpStatus.BAD_REQUEST,
+			"validation",
+			"Validation failed",
+			ex.getMessage(),
+			request,
+			ex.errors()
 		);
 	}
 
