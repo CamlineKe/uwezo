@@ -1,0 +1,13 @@
+<button
+  class="button"
+  [class.primary]="variant() === 'primary'"
+  [class.secondary]="variant() === 'secondary'"
+  [class.ghost]="variant() === 'ghost'"
+  [class.destructive]="variant() === 'destructive'"
+  [type]="type()"
+  [disabled]="disabled() || busy()"
+  [attr.aria-disabled]="disabled() || busy()"
+  [attr.aria-busy]="busy()"
+>
+  <ng-content />
+</button>

@@ -1,0 +1,23 @@
+.alert {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.danger {
+  border-left-color: var(--color-accent-danger);
+  background: var(--color-accent-danger-soft);
+}
+
+.success {
+  border-left-color: var(--color-accent-success);
+  background: var(--color-accent-success-soft);
+}
+
+.info {
+  border-left-color: var(--color-accent-info);
+  background: var(--color-accent-info-soft);
+}

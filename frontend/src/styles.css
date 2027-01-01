@@ -1,1 +1,99 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --color-brand-anchor: #0A1622;
+  --color-primary: #0A4F4D;
+  --color-primary-strong: #083E3C;
+  --color-primary-soft: #D7EFEE;
+  --color-surface-canvas: #F7FAFB;
+  --color-surface-subtle: #EEF3F5;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-overlay: #FFFFFF;
+  --color-border-subtle: #D5DEE3;
+  --color-border-default: #B7C4CB;
+  --color-border-strong: #7E8E97;
+  --color-text-primary: #0A1622;
+  --color-text-secondary: #2C3E4A;
+  --color-text-muted: #3A4C58;
+  --color-text-disabled: #5C6B75;
+  --color-text-inverse: #FFFFFF;
+  --color-icon-default: #2C3E4A;
+  --color-icon-muted: #3A4C58;
+  --icon-size-sm: 16px;
+  --icon-size-md: 20px;
+  --icon-size-lg: 24px;
+  --color-accent-success: #1B6B3A;
+  --color-accent-success-soft: #DCEBDD;
+  --color-accent-warning: #8A5A00;
+  --color-accent-warning-soft: #F3E6C8;
+  --color-accent-danger: #9B2C2C;
+  --color-accent-danger-soft: #F3D6D6;
+  --color-accent-info: #1D4E89;
+  --color-accent-info-soft: #D6E4F3;
+  --color-focus-ring: #0A4F4D;
+  --color-selection: #D7EFEE;
+  --color-scrim: #0A1622;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-sm: 0 1px 2px #0A1622;
+  --shadow-md: 0 4px 12px #0A1622;
+  --shadow-lg: 0 8px 24px #0A1622;
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-selection);
+}
+
+a {
+  color: var(--color-primary);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+h1 {
+  font-size: 28px;
+}
+
+h2 {
+  font-size: 22px;
+}

@@ -1,0 +1,39 @@
+.skip {
+  position: absolute;
+  left: var(--space-4);
+  top: -48px;
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  padding: var(--space-2) var(--space-3);
+}
+
+.skip:focus {
+  top: var(--space-2);
+}
+
+.shell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 64px;
+  padding: 0 var(--space-6);
+  background: var(--color-brand-anchor);
+  color: var(--color-text-inverse);
+}
+
+.wordmark {
+  color: var(--color-text-inverse);
+  font-size: 22px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+nav a {
+  color: var(--color-text-inverse);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.shell app-button {
+  margin-left: auto;
+}

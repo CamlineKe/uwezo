@@ -1,0 +1,50 @@
+.auth {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(240px, 32%) 1fr;
+}
+
+.brand {
+  background: var(--color-brand-anchor);
+  color: var(--color-text-inverse);
+  padding: var(--space-7) var(--space-6);
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  padding: var(--space-7) var(--space-6);
+  max-width: 480px;
+}
+
+form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.switch {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 639px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+
+  .brand {
+    padding: var(--space-5);
+  }
+
+  .panel {
+    padding: var(--space-5);
+    max-width: none;
+  }
+}

@@ -1,0 +1,9 @@
+<div
+  class="alert"
+  [class.danger]="tone() === 'danger'"
+  [class.success]="tone() === 'success'"
+  [class.info]="tone() === 'info'"
+  role="alert"
+>
+  <ng-content />
+</div>

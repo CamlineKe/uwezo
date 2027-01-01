@@ -1,0 +1,40 @@
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.helper,
+.error {
+  margin: 0;
+  font-size: 13px;
+}
+
+.helper {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-accent-danger);
+}
+
+:host ::ng-deep input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 16px;
+}
+
+.invalid ::ng-deep input {
+  border-color: var(--color-accent-danger);
+}
