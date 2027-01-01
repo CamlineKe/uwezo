@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Uwezo S1 API
-  version: 1.0.0
-  description: Slice S1 JSON API for journeys J1 to J5. J6 to J8 stay out. Every API response includes header X-Request-ID.
+  title: Uwezo S1 and S2 API
+  version: 1.1.0
+  description: Slice S1 (J1 to J5) and Slice S2 (J6, J7) JSON API. J8 stays out. Every API response includes header X-Request-ID.
 servers:
   - url: /api
     description: Same API prefix. Host stays To verify.
@@ -14,6 +14,9 @@ tags:
   - name: transactions
   - name: cash-flow
   - name: health
+  - name: profiles
+  - name: consents
+  - name: portal
   - name: probe
 paths:
   /health:
@@ -66,8 +69,8 @@ paths:
   /auth/login:
     post:
       tags: [auth]
-      summary: Log in an MSME owner
-      operationId: loginOwner
+      summary: Log in an MSME owner or sandbox Financial institution
+      operationId: loginActor
       requestBody:
         required: true
         content:
@@ -520,6 +523,255 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /businesses/{businessId}/profiles:
+    post:
+      tags: [profiles]
+      summary: Generate an immutable Financing-readiness profile snapshot
+      operationId: generateProfile
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/BusinessId'
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileGenerateRequest'
+      responses:
+        '201':
+          description: Profile snapshot created (Generated or Incomplete)
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessProfile'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    get:
+      tags: [profiles]
+      summary: List Financing-readiness profile versions for one Business
+      operationId: listProfiles
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/BusinessId'
+      responses:
+        '200':
+          description: Profile history, newest first
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReadinessProfile'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /profiles/{profileId}:
+    get:
+      tags: [profiles]
+      summary: Read one owned Financing-readiness profile snapshot
+      operationId: getProfile
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/ProfileId'
+      responses:
+        '200':
+          description: Immutable profile snapshot
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessProfile'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /institutions:
+    get:
+      tags: [consents]
+      summary: List seeded sandbox Financial institutions
+      operationId: listInstitutions
+      security:
+        - cookieSession: []
+      responses:
+        '200':
+          description: Financial institution catalog
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FinancialInstitution'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /profiles/{profileId}/consents:
+    post:
+      tags: [consents]
+      summary: Grant Consent to share one profile with one institution
+      operationId: grantConsent
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/ProfileId'
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentGrantRequest'
+      responses:
+        '201':
+          description: Live Consent granted
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consent'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /businesses/{businessId}/consents:
+    get:
+      tags: [consents]
+      summary: List Consents for one Business with effective status
+      operationId: listConsents
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/BusinessId'
+      responses:
+        '200':
+          description: Consent history with derived Live, Expired, or Revoked status
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Consent'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /consents/{consentId}/revoke:
+    post:
+      tags: [consents]
+      summary: Revoke a live Consent
+      operationId: revokeConsent
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/ConsentId'
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '200':
+          description: Consent revoked
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consent'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /portal/profiles:
+    get:
+      tags: [portal]
+      summary: List profiles with live Consent for the signed-in institution
+      operationId: listConsentedProfiles
+      security:
+        - cookieSession: []
+      responses:
+        '200':
+          description: Consented profiles for session institution only (empty when none)
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsentedProfile'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /portal/profiles/{profileId}:
+    get:
+      tags: [portal]
+      summary: Read one consented profile snapshot as a sandbox institution
+      operationId: getConsentedProfile
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/ProfileId'
+      responses:
+        '200':
+          description: Consented profile snapshot (no raw Transactions)
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentedProfile'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     cookieSession:
@@ -552,6 +804,20 @@ components:
         format: uuid
     TransactionId:
       name: transactionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ProfileId:
+      name: profileId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ConsentId:
+      name: consentId
       in: path
       required: true
       schema:
@@ -609,14 +875,19 @@ components:
           type: string
     SessionResponse:
       type: object
-      required: [ownerId, role]
+      required: [role]
       properties:
         ownerId:
           type: string
           format: uuid
+          nullable: true
+        institutionId:
+          type: string
+          format: uuid
+          nullable: true
         role:
           type: string
-          enum: [MSME_OWNER]
+          enum: [MSME_OWNER, FINANCIAL_INSTITUTION]
         csrfToken:
           type: string
     BusinessWrite:
@@ -770,6 +1041,118 @@ components:
           type: array
           items:
             type: string
+    ProfileGenerateRequest:
+      type: object
+      required: [period]
+      properties:
+        period:
+          type: string
+          enum: [day, week, month]
+    ReadinessProfile:
+      type: object
+      required: [id, businessId, businessName, period, transactionCount, status, cashFlow, indicators, generatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        businessId:
+          type: string
+          format: uuid
+        businessName:
+          type: string
+        period:
+          type: string
+          enum: [day, week, month]
+        transactionCount:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [Incomplete, Generated]
+        cashFlow:
+          $ref: '#/components/schemas/CashFlow'
+        indicators:
+          type: array
+          items:
+            $ref: '#/components/schemas/Indicator'
+        generatedAt:
+          type: string
+          format: date-time
+    FinancialInstitution:
+      type: object
+      required: [id, code, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+    ConsentGrantRequest:
+      type: object
+      required: [institutionId, purpose]
+      properties:
+        institutionId:
+          type: string
+          format: uuid
+        purpose:
+          type: string
+        durationDays:
+          type: integer
+          enum: [7, 30, 90]
+          nullable: true
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    Consent:
+      type: object
+      required: [id, businessId, profileId, institutionId, institutionName, purpose, status, grantedAt, expiresAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        businessId:
+          type: string
+          format: uuid
+        profileId:
+          type: string
+          format: uuid
+        institutionId:
+          type: string
+          format: uuid
+        institutionName:
+          type: string
+        purpose:
+          type: string
+        status:
+          type: string
+          enum: [Live, Expired, Revoked]
+        grantedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          format: date-time
+          nullable: true
+    ConsentedProfile:
+      type: object
+      required: [consentId, purpose, expiresAt, profile]
+      properties:
+        consentId:
+          type: string
+          format: uuid
+        purpose:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        profile:
+          $ref: '#/components/schemas/ReadinessProfile'
     Problem:
       type: object
       required: [type, title, status]
