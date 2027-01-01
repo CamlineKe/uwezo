@@ -35,5 +35,12 @@ export const routes: Routes = [
       import('./connect/connections-page').then((m) => m.ConnectionsPage),
     title: 'Connections',
   },
+  {
+    path: 'businesses/:businessId/transactions',
+    canActivate: [sessionGuard],
+    loadComponent: () =>
+      import('./transactions/transactions-page').then((m) => m.TransactionsPage),
+    title: 'Transactions',
+  },
   { path: '**', redirectTo: 'businesses' },
 ];

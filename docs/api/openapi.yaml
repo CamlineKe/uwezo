@@ -347,6 +347,33 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+  /businesses/{businessId}/categories:
+    get:
+      tags: [transactions]
+      summary: List Category rows for one Business
+      operationId: listCategories
+      security:
+        - cookieSession: []
+      parameters:
+        - $ref: '#/components/parameters/BusinessId'
+      responses:
+        '200':
+          description: Seeded Category list
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
   /businesses/{businessId}/transactions:
     get:
       tags: [transactions]
@@ -676,6 +703,21 @@ components:
           type: string
           format: uuid
           nullable: true
+        categoryName:
+          type: string
+          nullable: true
+    Category:
+      type: object
+      required: [id, businessId, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        businessId:
+          type: string
+          format: uuid
+        name:
+          type: string
     CategoryWrite:
       type: object
       properties:

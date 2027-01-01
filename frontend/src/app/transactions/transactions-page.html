@@ -1,0 +1,132 @@
+<main class="page">
+  <header class="page-header">
+    <h1>Transactions</h1>
+    <div class="page-actions">
+      <a routerLink="/businesses">Businesses</a>
+      <a [routerLink]="['/businesses', businessId, 'connections']">Connections</a>
+    </div>
+  </header>
+
+  <div class="filters" role="group" aria-label="Transaction filter">
+    <app-button
+      variant="secondary"
+      [attr.aria-pressed]="filter() === 'all'"
+      (click)="setFilter('all')"
+    >
+      All
+    </app-button>
+    <app-button
+      variant="secondary"
+      [attr.aria-pressed]="filter() === 'uncategorized'"
+      (click)="setFilter('uncategorized')"
+    >
+      Uncategorized
+    </app-button>
+    <app-button
+      variant="secondary"
+      [attr.aria-pressed]="filter() === 'categorized'"
+      (click)="setFilter('categorized')"
+    >
+      Categorized
+    </app-button>
+  </div>
+
+  @if (fetchState() === 'loading') {
+    <div class="skeleton" aria-busy="true" aria-label="Loading Transactions"></div>
+  }
+
+  @if (listError()) {
+    <app-alert>
+      {{ listError() }}
+      <app-button variant="secondary" (click)="load()">Retry</app-button>
+    </app-alert>
+  }
+
+  @if (saveError()) {
+    <app-alert>{{ saveError() }}</app-alert>
+  }
+
+  @if (fetchState() === 'ready' && transactions().length === 0) {
+    <p>No Transaction is recorded yet.</p>
+    <a [routerLink]="['/businesses', businessId, 'connections']">Go to Connections</a>
+  }
+
+  @if (fetchState() === 'ready' && transactions().length > 0 && visibleRows().length === 0) {
+    <p>No Transactions match this filter.</p>
+    <app-button variant="secondary" (click)="resetFilters()">Show all Transactions</app-button>
+  }
+
+  @if (visibleRows().length > 0) {
+    <table>
+      <caption>Recorded Transactions. Cash activity stays outside ingest.</caption>
+      <thead>
+        <tr>
+          <th>Recorded at</th>
+          <th>Callback ref</th>
+          <th>Amount</th>
+          <th>Category</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of visibleRows(); track row.id) {
+          <tr>
+            <td>{{ row.occurredAt }}</td>
+            <td>{{ row.callbackReference }}</td>
+            <td>{{ amountLabel(row) }}</td>
+            <td>
+              <label class="sr-only" [attr.for]="'category-' + row.id">
+                Category for {{ row.callbackReference }}
+              </label>
+              <select
+                [id]="'category-' + row.id"
+                [ngModel]="draftFor(row)"
+                (ngModelChange)="setDraft(row.id, $event)"
+              >
+                <option value="">Uncategorized</option>
+                @for (category of categories(); track category.id) {
+                  <option [value]="category.id">{{ category.name }}</option>
+                }
+              </select>
+              <app-button
+                variant="secondary"
+                [busy]="savingId() === row.id"
+                [disabled]="savingId() !== ''"
+                (click)="saveCategory(row)"
+              >
+                {{ savingId() === row.id ? 'Saving...' : 'Save Category' }}
+              </app-button>
+            </td>
+            <td>
+              <app-button variant="secondary" (click)="openDrawer(row.id)">Inspect</app-button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</main>
+
+@if (drawerRow(); as row) {
+  <app-drawer [title]="'Transaction ' + row.callbackReference" (closed)="closeDrawer()">
+    <dl>
+      <div>
+        <dt>Amount</dt>
+        <dd>{{ amountLabel(row) }}</dd>
+      </div>
+      <div>
+        <dt>Direction</dt>
+        <dd>{{ row.direction }}</dd>
+      </div>
+      <div>
+        <dt>Recorded at</dt>
+        <dd>{{ row.occurredAt }}</dd>
+      </div>
+      <div>
+        <dt>Category</dt>
+        <dd>{{ row.categoryName ?? 'Uncategorized' }}</dd>
+      </div>
+    </dl>
+    <p>Ingested Transaction fields stay fixed. Only Category can change.</p>
+  </app-drawer>
+}

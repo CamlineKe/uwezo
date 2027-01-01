@@ -24,6 +24,7 @@ Default deny applies. Owner queries scope by the session owner id.
 | MSME owner | `GET /api/businesses` | `business.owner_id == session.owner_id` | `401` | `business.list` |
 | MSME owner | `POST /api/businesses` | Session owner creates own Business | `401` / `403` | `business.create` |
 | MSME owner | Connection routes | Connection Business belongs to session owner | `403` / `404` | `connection.write` |
+| MSME owner | Category list | Category Business belongs to session owner | `403` / `404` | `category.read` |
 | MSME owner | Transaction routes | Transaction Business belongs to session owner | `403` / `404` | `transaction.read` |
 | MSME owner | Cash flow, health, dashboard | Business belongs to session owner | `403` / `404` | `period.read` |
 | Sandbox provider | Callback routes | Secret header and live connection | `401` / `404` / `422` | `ingest.callback` |

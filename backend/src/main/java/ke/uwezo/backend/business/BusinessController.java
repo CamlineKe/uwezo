@@ -1,7 +1,6 @@
 package ke.uwezo.backend.business;
 
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,9 +17,11 @@ import ke.uwezo.backend.access.AccessService;
 public class BusinessController {
 
 	private final BusinessRepository businessRepository;
+	private final BusinessService businessService;
 
-	public BusinessController(BusinessRepository businessRepository) {
+	public BusinessController(BusinessRepository businessRepository, BusinessService businessService) {
 		this.businessRepository = businessRepository;
+		this.businessService = businessService;
 	}
 
 	@GetMapping("/api/businesses")
@@ -33,8 +34,7 @@ public class BusinessController {
 	@PostMapping("/api/businesses")
 	@ResponseStatus(HttpStatus.CREATED)
 	BusinessResponse create(@Valid @RequestBody BusinessWrite body) {
-		BusinessRecord created = businessRepository.insert(
-			UUID.randomUUID(),
+		BusinessRecord created = businessService.create(
 			AccessService.currentPrincipal().ownerId(),
 			body.name()
 		);

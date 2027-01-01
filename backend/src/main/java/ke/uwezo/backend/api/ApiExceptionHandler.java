@@ -17,10 +17,14 @@ import ke.uwezo.backend.access.InvalidCredentialsException;
 import ke.uwezo.backend.api.ProblemWriter.FieldError;
 import ke.uwezo.backend.connect.ConnectBlockedException;
 import ke.uwezo.backend.connect.ConnectionNotFoundException;
+import ke.uwezo.backend.category.CategoryNotFoundException;
 import ke.uwezo.backend.ingest.IngestBlockedException;
 import ke.uwezo.backend.ingest.IngestConnectionNotFoundException;
 import ke.uwezo.backend.ingest.InvalidCallbackException;
 import ke.uwezo.backend.ingest.ProviderStaleException;
+import ke.uwezo.backend.transaction.CategoryWriteBlockedException;
+import ke.uwezo.backend.transaction.InvalidLimitException;
+import ke.uwezo.backend.transaction.TransactionNotFoundException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -75,6 +79,41 @@ public class ApiExceptionHandler {
 			ConnectionNotFoundException ex,
 			HttpServletRequest request) {
 		return problem(HttpStatus.NOT_FOUND, "not-found", "Not found", "The record is missing", request, List.of());
+	}
+
+	@ExceptionHandler(CategoryNotFoundException.class)
+	ResponseEntity<ProblemDetail> handleCategoryNotFound(
+			CategoryNotFoundException ex,
+			HttpServletRequest request) {
+		return problem(HttpStatus.NOT_FOUND, "not-found", "Not found", "The record is missing", request, List.of());
+	}
+
+	@ExceptionHandler(TransactionNotFoundException.class)
+	ResponseEntity<ProblemDetail> handleTransactionNotFound(
+			TransactionNotFoundException ex,
+			HttpServletRequest request) {
+		return problem(HttpStatus.NOT_FOUND, "not-found", "Not found", "The record is missing", request, List.of());
+	}
+
+	@ExceptionHandler(InvalidLimitException.class)
+	ResponseEntity<ProblemDetail> handleInvalidLimit(
+			InvalidLimitException ex,
+			HttpServletRequest request) {
+		return problem(HttpStatus.BAD_REQUEST, "validation", "Validation failed", "Limit must be from 1 to 100", request, List.of());
+	}
+
+	@ExceptionHandler(CategoryWriteBlockedException.class)
+	ResponseEntity<ProblemDetail> handleCategoryWriteBlocked(
+			CategoryWriteBlockedException ex,
+			HttpServletRequest request) {
+		return problem(
+			HttpStatus.UNPROCESSABLE_ENTITY,
+			"category-blocked",
+			"Category blocked",
+			"Category is missing for this Business",
+			request,
+			List.of()
+		);
 	}
 
 	@ExceptionHandler(IngestConnectionNotFoundException.class)

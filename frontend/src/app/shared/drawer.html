@@ -1,0 +1,12 @@
+<aside
+  class="drawer"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="titleId()"
+>
+  <header class="drawer-header">
+    <h2 [id]="titleId()">{{ title() }}</h2>
+    <button type="button" class="drawer-close" (click)="closed.emit()">Close</button>
+  </header>
+  <ng-content />
+</aside>
