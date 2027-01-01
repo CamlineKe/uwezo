@@ -1,6 +1,6 @@
 ---
 created: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # Uwezo S1 failure-mode matrix
 
@@ -10,10 +10,10 @@ updated: 2026-12-31
 | Version | 1.0 |
 | Status | Draft |
 | Owner | Camline |
-| Last updated | 2026-12-31 |
+| Last updated | 2027-01-01 |
 | Related documents | `openapi.yaml` in this folder |
 | Prerequisites | IR-01 to IR-06 and stale provider rule |
-| Revision summary | Stage X gap write adds sandbox secret denial. |
+| Revision summary | Owner timeout path rejects the callback and marks stale. |
 
 | Trigger | Domain exception | RFC 7807 type and status | UI recovery state | AC / Test ID |
 |---|---|---|---|---|
@@ -28,5 +28,4 @@ updated: 2026-12-31
 | Owner reads another Business | `ForbiddenException` | `forbidden` `403` | Keep current view | NFR-01 |
 | Missing CSRF header on mutate | `CsrfException` | `csrf` `403` | Retry after session refresh | NFR-01 |
 | Missing or invalid sandbox secret | `UnauthenticatedException` | `unauthenticated` `401` | Callback is rejected | NFR-01 |
-
-Adapter timeout failure stays To verify.
+| Adapter callback wait expires | `ProviderStale` | reject | Keep last data and stale mark | AC-IR-05 |
