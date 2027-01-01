@@ -27,6 +27,12 @@ services:
       - ./backend:/app
       - backend_m2:/root/.m2
     command: ./mvnw spring-boot:run
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/uwezo
+      SPRING_DATASOURCE_USERNAME: uwezo
+      SPRING_DATASOURCE_PASSWORD: uwezo
+    depends_on:
+      - postgres
     expose:
       - "8080"
 
