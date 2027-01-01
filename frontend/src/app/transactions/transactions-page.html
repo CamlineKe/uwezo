@@ -3,6 +3,7 @@
     <h1>Transactions</h1>
     <div class="page-actions">
       <a routerLink="/businesses">Businesses</a>
+      <a [routerLink]="['/businesses', businessId, 'overview']">Overview</a>
       <a [routerLink]="['/businesses', businessId, 'connections']">Connections</a>
     </div>
   </header>

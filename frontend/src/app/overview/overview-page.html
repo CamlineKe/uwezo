@@ -1,0 +1,101 @@
+<main class="page">
+  <header class="page-header">
+    <h1>Overview</h1>
+    <div class="page-actions">
+      <a routerLink="/businesses">Businesses</a>
+      <a [routerLink]="['/businesses', businessId, 'transactions']">Transactions</a>
+      <a [routerLink]="['/businesses', businessId, 'connections']">Connections</a>
+    </div>
+  </header>
+
+  <div class="filters" role="group" aria-label="Period">
+    <app-button
+      variant="secondary"
+      [attr.aria-pressed]="period() === 'day'"
+      (click)="setPeriod('day')"
+    >
+      Day
+    </app-button>
+    <app-button
+      variant="secondary"
+      [attr.aria-pressed]="period() === 'week'"
+      (click)="setPeriod('week')"
+    >
+      Week
+    </app-button>
+    <app-button
+      variant="secondary"
+      [attr.aria-pressed]="period() === 'month'"
+      (click)="setPeriod('month')"
+    >
+      Month
+    </app-button>
+  </div>
+
+  @if (fetchState() === 'loading') {
+    <div class="skeleton" aria-busy="true" aria-label="Loading Overview"></div>
+  }
+
+  @if (loadError()) {
+    <app-alert>
+      {{ loadError() }}
+      <app-button variant="secondary" (click)="load()">Retry</app-button>
+    </app-alert>
+  }
+
+  @if (dashboard(); as view) {
+    @if (view.staleProviders.length > 0) {
+      <app-alert tone="info">
+        Last ingested data stays visible. Stale provider:
+        {{ view.staleProviders.join(', ') }}.
+      </app-alert>
+    }
+
+    <section class="kpis" aria-label="Cash flow">
+      <article>
+        <h2>Inflows</h2>
+        <p>{{ moneyLabel(view.cashFlow.inflows) }}</p>
+      </article>
+      <article>
+        <h2>Outflows</h2>
+        <p>{{ moneyLabel(view.cashFlow.outflows) }}</p>
+      </article>
+      <article>
+        <h2>Net Cash flow</h2>
+        <p>{{ moneyLabel(view.cashFlow.net) }}</p>
+      </article>
+    </section>
+
+    <section aria-label="Indicators">
+      <h2>Financial health</h2>
+      <ul class="indicators">
+        @for (indicator of view.health.indicators; track indicator.name) {
+          <li>
+            <span>{{ indicator.name }}</span>
+            <strong>{{ indicatorLabel(indicator.name, indicator.value) }}</strong>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <table>
+      <caption>Period Cash flow</caption>
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Inflows</th>
+          <th>Outflows</th>
+          <th>Net</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ view.cashFlow.period }}</td>
+          <td>{{ moneyLabel(view.cashFlow.inflows) }}</td>
+          <td>{{ moneyLabel(view.cashFlow.outflows) }}</td>
+          <td>{{ moneyLabel(view.cashFlow.net) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  }
+</main>

@@ -22,6 +22,8 @@ import ke.uwezo.backend.ingest.IngestBlockedException;
 import ke.uwezo.backend.ingest.IngestConnectionNotFoundException;
 import ke.uwezo.backend.ingest.InvalidCallbackException;
 import ke.uwezo.backend.ingest.ProviderStaleException;
+import ke.uwezo.backend.overview.InvalidPeriodException;
+import ke.uwezo.backend.overview.PeriodReadNotFoundException;
 import ke.uwezo.backend.transaction.CategoryWriteBlockedException;
 import ke.uwezo.backend.transaction.InvalidLimitException;
 import ke.uwezo.backend.transaction.TransactionNotFoundException;
@@ -100,6 +102,20 @@ public class ApiExceptionHandler {
 			InvalidLimitException ex,
 			HttpServletRequest request) {
 		return problem(HttpStatus.BAD_REQUEST, "validation", "Validation failed", "Limit must be from 1 to 100", request, List.of());
+	}
+
+	@ExceptionHandler(InvalidPeriodException.class)
+	ResponseEntity<ProblemDetail> handleInvalidPeriod(
+			InvalidPeriodException ex,
+			HttpServletRequest request) {
+		return problem(HttpStatus.BAD_REQUEST, "validation", "Validation failed", "Period must be day, week, or month", request, List.of());
+	}
+
+	@ExceptionHandler(PeriodReadNotFoundException.class)
+	ResponseEntity<ProblemDetail> handlePeriodReadNotFound(
+			PeriodReadNotFoundException ex,
+			HttpServletRequest request) {
+		return problem(HttpStatus.NOT_FOUND, "not-found", "Not found", "The record is missing", request, List.of());
 	}
 
 	@ExceptionHandler(CategoryWriteBlockedException.class)

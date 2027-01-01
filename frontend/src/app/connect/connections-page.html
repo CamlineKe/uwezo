@@ -3,6 +3,7 @@
     <h1>Connections</h1>
     <div class="page-actions">
       <a routerLink="/businesses">Businesses</a>
+      <a [routerLink]="['/businesses', businessId, 'overview']">Overview</a>
       <app-button (click)="openConnect()">Connect</app-button>
     </div>
   </header>
