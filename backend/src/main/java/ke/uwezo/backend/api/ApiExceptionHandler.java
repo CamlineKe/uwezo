@@ -17,6 +17,10 @@ import ke.uwezo.backend.access.InvalidCredentialsException;
 import ke.uwezo.backend.api.ProblemWriter.FieldError;
 import ke.uwezo.backend.connect.ConnectBlockedException;
 import ke.uwezo.backend.connect.ConnectionNotFoundException;
+import ke.uwezo.backend.ingest.IngestBlockedException;
+import ke.uwezo.backend.ingest.IngestConnectionNotFoundException;
+import ke.uwezo.backend.ingest.InvalidCallbackException;
+import ke.uwezo.backend.ingest.ProviderStaleException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -71,6 +75,41 @@ public class ApiExceptionHandler {
 			ConnectionNotFoundException ex,
 			HttpServletRequest request) {
 		return problem(HttpStatus.NOT_FOUND, "not-found", "Not found", "The record is missing", request, List.of());
+	}
+
+	@ExceptionHandler(IngestConnectionNotFoundException.class)
+	ResponseEntity<ProblemDetail> handleIngestConnectionNotFound(
+			IngestConnectionNotFoundException ex,
+			HttpServletRequest request) {
+		return problem(HttpStatus.NOT_FOUND, "not-found", "Not found", "The record is missing", request, List.of());
+	}
+
+	@ExceptionHandler(InvalidCallbackException.class)
+	ResponseEntity<ProblemDetail> handleInvalidCallback(
+			InvalidCallbackException ex,
+			HttpServletRequest request) {
+		return problem(HttpStatus.BAD_REQUEST, "validation", "Validation failed", ex.getMessage(), request, List.of());
+	}
+
+	@ExceptionHandler(IngestBlockedException.class)
+	ResponseEntity<ProblemDetail> handleIngestBlocked(
+			IngestBlockedException ex,
+			HttpServletRequest request) {
+		return problem(HttpStatus.UNPROCESSABLE_ENTITY, "ingest-blocked", "Ingest blocked", ex.getMessage(), request, List.of());
+	}
+
+	@ExceptionHandler(ProviderStaleException.class)
+	ResponseEntity<ProblemDetail> handleProviderStale(
+			ProviderStaleException ex,
+			HttpServletRequest request) {
+		return problem(
+			HttpStatus.UNPROCESSABLE_ENTITY,
+			"provider-stale",
+			"Provider stale",
+			"The callback wait expired",
+			request,
+			List.of()
+		);
 	}
 
 	private static ResponseEntity<ProblemDetail> problem(

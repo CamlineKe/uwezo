@@ -44,10 +44,16 @@ public class SecurityConfig {
 			.csrf(csrf -> csrf
 				.csrfTokenRepository(csrfRepository)
 				.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-				.ignoringRequestMatchers("/api/auth/register", "/api/auth/login")
+				.ignoringRequestMatchers(
+					"/api/auth/register",
+					"/api/auth/login",
+					"/api/callbacks/mpesa",
+					"/api/callbacks/bank"
+				)
 			)
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/health", "/api/auth/register", "/api/auth/login").permitAll()
+				.requestMatchers("/api/callbacks/mpesa", "/api/callbacks/bank").permitAll()
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.anyRequest().authenticated()
 			)
@@ -66,7 +72,7 @@ public class SecurityConfig {
 		CorsConfiguration configuration = new CorsConfiguration();
 		configuration.setAllowedOrigins(List.of("https://localhost:4200", "https://localhost:8443"));
 		configuration.setAllowedMethods(List.of("GET", "POST", "PATCH", "OPTIONS"));
-		configuration.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN", "X-Request-ID"));
+		configuration.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN", "X-Request-ID", "X-Sandbox-Secret"));
 		configuration.setAllowCredentials(true);
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 		source.registerCorsConfiguration("/**", configuration);
