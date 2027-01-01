@@ -1,21 +1,9 @@
-.page {
-  display: grid;
-  gap: var(--space-5);
-  padding: var(--space-6);
-}
-
-.page-header,
-.page-actions,
 .filters {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  justify-content: flex-start;
   align-items: center;
-  gap: var(--space-3);
-}
-
-.page-actions,
-.filters {
-  justify-content: flex-end;
+  gap: var(--space-2);
 }
 
 .skeleton {
@@ -28,39 +16,37 @@
 .kpis {
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
 }
 
-.kpis article,
-.indicators {
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-}
-
-.kpis h2,
-.kpis p,
-.indicators {
-  margin: 0;
-}
-
-.kpis p,
-.indicators strong {
-  font-variant-numeric: tabular-nums;
+.section {
+  display: grid;
+  gap: var(--space-3);
 }
 
 .indicators {
   display: grid;
-  gap: var(--space-3);
+  gap: 0;
+  margin: 0;
+  padding: 0 var(--space-4);
   list-style: none;
-  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
 }
 
 .indicators li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.indicators li:last-child {
+  border-bottom: 0;
 }
 
 table {
@@ -68,14 +54,28 @@ table {
   border-collapse: collapse;
 }
 
+caption {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
 th,
 td {
   text-align: left;
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border-subtle);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 th {
   font-size: 14px;
   font-weight: 600;
+  color: var(--color-text-muted);
 }

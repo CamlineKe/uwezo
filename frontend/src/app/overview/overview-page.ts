@@ -5,11 +5,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { readProblem } from '../core/problem';
 import { Alert } from '../shared/alert';
 import { Button } from '../shared/button';
+import { MetricCard } from '../shared/metric-card';
+import { PageHeader } from '../shared/page-header';
 import {
   DashboardRecord,
   OverviewClient,
@@ -22,7 +24,7 @@ const MISSING = 'N/A (Missing)';
 
 @Component({
   selector: 'app-overview-page',
-  imports: [RouterLink, Alert, Button],
+  imports: [Alert, Button, MetricCard, PageHeader],
   templateUrl: './overview-page.html',
   styleUrl: './overview-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,12 +1,7 @@
-<main class="page">
-  <header class="page-header">
-    <h1>Connections</h1>
-    <div class="page-actions">
-      <a routerLink="/businesses">Businesses</a>
-      <a [routerLink]="['/businesses', businessId, 'overview']">Overview</a>
-      <app-button (click)="openConnect()">Connect</app-button>
-    </div>
-  </header>
+<main class="page-shell">
+  <app-page-header title="Connections">
+    <app-button (click)="openConnect()">Connect</app-button>
+  </app-page-header>
 
   @if (fetchState() === 'loading') {
     <div class="skeleton" aria-busy="true" aria-label="Loading Connections"></div>
@@ -24,41 +19,48 @@
   }
 
   @if (connections().length > 0) {
-    <table>
-      <thead>
-        <tr>
-          <th>Financial provider</th>
-          <th>Account</th>
-          <th>Status</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (connection of connections(); track connection.id) {
+    <div class="table-wrap">
+      <table>
+        <thead>
           <tr>
-            <td>{{ connection.providerCode }}</td>
-            <td>{{ connection.accountRef }}</td>
-            <td>{{ connection.status }}</td>
-            <td>
-              @if (connection.status === 'Disconnected') {
-                <app-button
-                  variant="secondary"
-                  [busy]="reconnectingId() === connection.id"
-                  [disabled]="submitting()"
-                  (click)="reconnect(connection)"
-                >
-                  {{ reconnectingId() === connection.id ? 'Saving...' : 'Reconnect' }}
-                </app-button>
-              } @else {
-                <app-button variant="secondary" (click)="disconnect(connection)">
-                  Disconnect
-                </app-button>
-              }
-            </td>
+            <th>Financial provider</th>
+            <th>Account</th>
+            <th>Status</th>
+            <th>Action</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (connection of connections(); track connection.id) {
+            <tr>
+              <td>{{ connection.providerCode }}</td>
+              <td class="tabular-nums">{{ connection.accountRef }}</td>
+              <td>
+                <app-status-badge
+                  [label]="connection.status"
+                  [tone]="statusTone(connection.status)"
+                />
+              </td>
+              <td>
+                @if (connection.status === 'Disconnected') {
+                  <app-button
+                    variant="secondary"
+                    [busy]="reconnectingId() === connection.id"
+                    [disabled]="submitting()"
+                    (click)="reconnect(connection)"
+                  >
+                    {{ reconnectingId() === connection.id ? 'Saving...' : 'Reconnect' }}
+                  </app-button>
+                } @else {
+                  <app-button variant="secondary" (click)="disconnect(connection)">
+                    Disconnect
+                  </app-button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </main>
 

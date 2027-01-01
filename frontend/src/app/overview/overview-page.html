@@ -1,12 +1,5 @@
-<main class="page">
-  <header class="page-header">
-    <h1>Overview</h1>
-    <div class="page-actions">
-      <a routerLink="/businesses">Businesses</a>
-      <a [routerLink]="['/businesses', businessId, 'transactions']">Transactions</a>
-      <a [routerLink]="['/businesses', businessId, 'connections']">Connections</a>
-    </div>
-  </header>
+<main class="page-shell">
+  <app-page-header title="Overview" />
 
   <div class="filters" role="group" aria-label="Period">
     <app-button
@@ -52,50 +45,54 @@
     }
 
     <section class="kpis" aria-label="Cash flow">
-      <article>
-        <h2>Inflows</h2>
-        <p>{{ moneyLabel(view.cashFlow.inflows) }}</p>
-      </article>
-      <article>
-        <h2>Outflows</h2>
-        <p>{{ moneyLabel(view.cashFlow.outflows) }}</p>
-      </article>
-      <article>
-        <h2>Net Cash flow</h2>
-        <p>{{ moneyLabel(view.cashFlow.net) }}</p>
-      </article>
+      <app-metric-card
+        label="Inflows"
+        [value]="moneyLabel(view.cashFlow.inflows)"
+      />
+      <app-metric-card
+        label="Outflows"
+        [value]="moneyLabel(view.cashFlow.outflows)"
+      />
+      <app-metric-card
+        label="Net Cash flow"
+        [value]="moneyLabel(view.cashFlow.net)"
+      />
     </section>
 
-    <section aria-label="Indicators">
+    <section class="section" aria-label="Indicators">
       <h2>Financial health</h2>
       <ul class="indicators">
         @for (indicator of view.health.indicators; track indicator.name) {
           <li>
             <span>{{ indicator.name }}</span>
-            <strong>{{ indicatorLabel(indicator.name, indicator.value) }}</strong>
+            <strong class="tabular-nums">
+              {{ indicatorLabel(indicator.name, indicator.value) }}
+            </strong>
           </li>
         }
       </ul>
     </section>
 
-    <table>
-      <caption>Period Cash flow</caption>
-      <thead>
-        <tr>
-          <th>Period</th>
-          <th>Inflows</th>
-          <th>Outflows</th>
-          <th>Net</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>{{ view.cashFlow.period }}</td>
-          <td>{{ moneyLabel(view.cashFlow.inflows) }}</td>
-          <td>{{ moneyLabel(view.cashFlow.outflows) }}</td>
-          <td>{{ moneyLabel(view.cashFlow.net) }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <caption>Period Cash flow</caption>
+        <thead>
+          <tr>
+            <th>Period</th>
+            <th>Inflows</th>
+            <th>Outflows</th>
+            <th>Net</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ view.cashFlow.period }}</td>
+            <td class="tabular-nums">{{ moneyLabel(view.cashFlow.inflows) }}</td>
+            <td class="tabular-nums">{{ moneyLabel(view.cashFlow.outflows) }}</td>
+            <td class="tabular-nums">{{ moneyLabel(view.cashFlow.net) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   }
 </main>

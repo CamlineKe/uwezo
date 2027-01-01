@@ -1,12 +1,5 @@
-<main class="page">
-  <header class="page-header">
-    <h1>Transactions</h1>
-    <div class="page-actions">
-      <a routerLink="/businesses">Businesses</a>
-      <a [routerLink]="['/businesses', businessId, 'overview']">Overview</a>
-      <a [routerLink]="['/businesses', businessId, 'connections']">Connections</a>
-    </div>
-  </header>
+<main class="page-shell">
+  <app-page-header title="Transactions" />
 
   <div class="filters" role="group" aria-label="Transaction filter">
     <app-button
@@ -58,53 +51,63 @@
   }
 
   @if (visibleRows().length > 0) {
-    <table>
-      <caption>Recorded Transactions. Cash activity stays outside ingest.</caption>
-      <thead>
-        <tr>
-          <th>Recorded at</th>
-          <th>Callback ref</th>
-          <th>Amount</th>
-          <th>Category</th>
-          <th>Details</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of visibleRows(); track row.id) {
+    <div class="table-wrap">
+      <table>
+        <caption>Recorded Transactions. Cash activity stays outside ingest.</caption>
+        <thead>
           <tr>
-            <td>{{ row.occurredAt }}</td>
-            <td>{{ row.callbackReference }}</td>
-            <td>{{ amountLabel(row) }}</td>
-            <td>
-              <label class="sr-only" [attr.for]="'category-' + row.id">
-                Category for {{ row.callbackReference }}
-              </label>
-              <select
-                [id]="'category-' + row.id"
-                [ngModel]="draftFor(row)"
-                (ngModelChange)="setDraft(row.id, $event)"
-              >
-                <option value="">Uncategorized</option>
-                @for (category of categories(); track category.id) {
-                  <option [value]="category.id">{{ category.name }}</option>
-                }
-              </select>
-              <app-button
-                variant="secondary"
-                [busy]="savingId() === row.id"
-                [disabled]="savingId() !== ''"
-                (click)="saveCategory(row)"
-              >
-                {{ savingId() === row.id ? 'Saving...' : 'Save Category' }}
-              </app-button>
-            </td>
-            <td>
-              <app-button variant="secondary" (click)="openDrawer(row.id)">Inspect</app-button>
-            </td>
+            <th>Recorded at</th>
+            <th>Callback ref</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Details</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (row of visibleRows(); track row.id) {
+            <tr>
+              <td class="tabular-nums">{{ row.occurredAt }}</td>
+              <td>{{ row.callbackReference }}</td>
+              <td class="tabular-nums">{{ amountLabel(row) }}</td>
+              <td>
+                <div class="category-cell">
+                  <app-status-badge
+                    [label]="row.categoryName ?? 'Uncategorized'"
+                    [tone]="row.categoryId ? 'success' : 'warning'"
+                  />
+                  <div class="category-controls">
+                    <label class="sr-only" [attr.for]="'category-' + row.id">
+                      Category for {{ row.callbackReference }}
+                    </label>
+                    <select
+                      [id]="'category-' + row.id"
+                      [ngModel]="draftFor(row)"
+                      (ngModelChange)="setDraft(row.id, $event)"
+                    >
+                      <option value="">Uncategorized</option>
+                      @for (category of categories(); track category.id) {
+                        <option [value]="category.id">{{ category.name }}</option>
+                      }
+                    </select>
+                    <app-button
+                      variant="secondary"
+                      [busy]="savingId() === row.id"
+                      [disabled]="savingId() !== ''"
+                      (click)="saveCategory(row)"
+                    >
+                      {{ savingId() === row.id ? 'Saving...' : 'Save Category' }}
+                    </app-button>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <app-button variant="secondary" (click)="openDrawer(row.id)">Inspect</app-button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </main>
 

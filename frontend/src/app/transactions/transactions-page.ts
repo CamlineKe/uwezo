@@ -13,6 +13,8 @@ import { readProblem } from '../core/problem';
 import { Alert } from '../shared/alert';
 import { Button } from '../shared/button';
 import { Drawer } from '../shared/drawer';
+import { PageHeader } from '../shared/page-header';
+import { StatusBadge } from '../shared/status-badge';
 import {
   CategoryRecord,
   TransactionRecord,
@@ -24,7 +26,7 @@ type TxFilter = 'all' | 'uncategorized' | 'categorized';
 
 @Component({
   selector: 'app-transactions-page',
-  imports: [FormsModule, RouterLink, Alert, Button, Drawer],
+  imports: [FormsModule, RouterLink, Alert, Button, Drawer, PageHeader, StatusBadge],
   templateUrl: './transactions-page.html',
   styleUrl: './transactions-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

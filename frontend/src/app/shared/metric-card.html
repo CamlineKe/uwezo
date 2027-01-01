@@ -1,0 +1,9 @@
+<article class="metric-card">
+  <div class="metric-stack">
+    <h2 class="metric-label">{{ label() }}</h2>
+    <p class="metric-value tabular-nums">{{ value() }}</p>
+  </div>
+  @if (meta()) {
+    <p class="metric-meta">{{ meta() }}</p>
+  }
+</article>

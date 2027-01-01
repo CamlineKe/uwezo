@@ -14,13 +14,14 @@ import { fieldMessage, readProblem } from '../core/problem';
 import { Alert } from '../shared/alert';
 import { Button } from '../shared/button';
 import { Field } from '../shared/field';
+import { PageHeader } from '../shared/page-header';
 import { BusinessClient, BusinessRecord } from './business.client';
 
 type FetchState = 'idle' | 'loading' | 'ready' | 'revalidating' | 'error';
 
 @Component({
   selector: 'app-businesses-page',
-  imports: [ReactiveFormsModule, RouterLink, Alert, Button, Field],
+  imports: [ReactiveFormsModule, RouterLink, Alert, Button, Field, PageHeader],
   templateUrl: './businesses-page.html',
   styleUrl: './businesses-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

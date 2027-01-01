@@ -1,13 +1,92 @@
 <a class="skip" href="#content">Skip to content</a>
+
 @if (authenticated()) {
-  <header class="shell">
-    <a class="wordmark" routerLink="/businesses">Uwezo</a>
-    <nav aria-label="Owner">
-      <a routerLink="/businesses">Businesses</a>
+  <div class="app-shell" [class.is-collapsed]="sidebarCollapsed()">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a class="wordmark" routerLink="/businesses">
+          @if (sidebarCollapsed()) {
+            <span class="wordmark-mark" aria-hidden="true">U</span>
+            <span class="sr-only">Uwezo</span>
+          } @else {
+            <span class="wordmark-full">Uwezo</span>
+            <span class="wordmark-compact" aria-hidden="true">U</span>
+          }
+        </a>
+        <button
+          type="button"
+          class="collapse-toggle"
+          [attr.aria-expanded]="!sidebarCollapsed()"
+          [attr.aria-label]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+          (click)="toggleSidebar()"
+        >
+          <app-icon [name]="sidebarCollapsed() ? 'expand' : 'collapse'" size="sm" />
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Owner">
+        @for (item of navItems(); track item.label) {
+          <a
+            class="nav-link"
+            [routerLink]="item.commands"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+            [attr.aria-label]="sidebarCollapsed() ? item.label : null"
+            [attr.title]="sidebarCollapsed() ? item.label : null"
+          >
+            <app-icon [name]="item.icon" size="md" />
+            @if (!sidebarCollapsed()) {
+              <span class="nav-label">{{ item.label }}</span>
+            }
+          </a>
+        }
+      </nav>
+
+      <div class="sidebar-footer">
+        <button
+          type="button"
+          class="logout-button"
+          [attr.aria-label]="sidebarCollapsed() ? 'Log out' : null"
+          [attr.title]="sidebarCollapsed() ? 'Log out' : null"
+          (click)="logout()"
+        >
+          <app-icon name="logout" size="md" />
+          @if (!sidebarCollapsed()) {
+            <span>Log out</span>
+          }
+        </button>
+      </div>
+    </aside>
+
+    <div class="content-column">
+      <header class="mobile-topbar">
+        <a class="wordmark" routerLink="/businesses">Uwezo</a>
+        <button type="button" class="mobile-logout" (click)="logout()">
+          Log out
+        </button>
+      </header>
+
+      <div id="content" class="content">
+        <router-outlet />
+      </div>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Owner mobile">
+      @for (item of navItems(); track item.label) {
+        <a
+          class="mobile-nav-link"
+          [routerLink]="item.commands"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+        >
+          <app-icon [name]="item.icon" size="md" />
+          <span class="mobile-nav-label">{{ item.label }}</span>
+        </a>
+      }
     </nav>
-    <app-button variant="secondary" (click)="logout()">Log out</app-button>
-  </header>
+  </div>
+} @else {
+  <div id="content" class="content">
+    <router-outlet />
+  </div>
 }
-<div id="content">
-  <router-outlet />
-</div>

@@ -4,20 +4,22 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { App } from './app';
 import { routes } from './app.routes';
 import {
   credentialsInterceptor,
   csrfInterceptor,
   sessionErrorInterceptor,
 } from './core/http.interceptors';
+import { SessionRecord, SessionStore } from './core/session';
 import { openOverview, sampleDashboard } from './overview/overview-ui.support';
 import { openTransactions, sampleTransaction } from './transactions/transactions-ui.support';
 
 const BUSINESS_ID = '11111111-1111-1111-1111-111111111111';
-const SESSION = {
+const SESSION: SessionRecord = {
   ownerId: BUSINESS_ID,
   role: 'MSME_OWNER',
   csrfToken: 'csrf-token',
@@ -145,6 +147,72 @@ describe('WcagOwnerScreensTest', () => {
     assertTableHeaders(root, ['Period', 'Inflows', 'Outflows', 'Net']);
     expect(root?.textContent).toContain('KES 10.00');
     expect(root?.textContent).toContain('Liquidity');
+
+    const kpiHeadings = [
+      ...(root?.querySelectorAll('[aria-label="Cash flow"] h2') ?? []),
+    ].map((heading) => heading.textContent?.trim());
+    expect(kpiHeadings).toEqual(['Inflows', 'Outflows', 'Net Cash flow']);
+
+    const kpiValues = [
+      ...(root?.querySelectorAll('.metric-value') ?? []),
+    ].map((value) => value.textContent?.trim());
+    expect(kpiValues).toEqual(['KES 10.00', 'KES 4.00', 'KES 6.00']);
+
+    const periodButtons = [
+      ...(root?.querySelectorAll('[aria-label="Period"] app-button') ?? []),
+    ];
+    expect(periodButtons.map((button) => button.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'false',
+      'true',
+    ]);
+  });
+
+  it('renders the sidebar landmark, collapsed mark, and <= 5 mobile nav items', async () => {
+    const session = TestBed.inject(SessionStore);
+    const router = TestBed.inject(Router);
+    session.accept(SESSION);
+    await router.navigateByUrl(`/businesses/${BUSINESS_ID}/overview`);
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    (await takeRequest(
+      http,
+      `https://localhost:8443/api/businesses/${BUSINESS_ID}/dashboard?period=month`,
+    )).flush(sampleDashboard());
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+
+    const sidebarNav = root.querySelector('aside.sidebar nav[aria-label="Owner"]');
+    expect(sidebarNav).toBeTruthy();
+    const desktopLinks = [...(sidebarNav?.querySelectorAll('a') ?? [])].map((link) =>
+      link.textContent?.trim(),
+    );
+    expect(desktopLinks).toEqual([
+      'Businesses',
+      'Overview',
+      'Transactions',
+      'Connections',
+    ]);
+
+    const mobileLinks = root.querySelectorAll('nav.mobile-nav a');
+    expect(mobileLinks.length).toBeGreaterThan(0);
+    expect(mobileLinks.length).toBeLessThanOrEqual(5);
+
+    const toggle = root.querySelector('.collapse-toggle');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+    if (!(toggle instanceof HTMLButtonElement)) {
+      throw new Error('Missing sidebar collapse toggle');
+    }
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('.wordmark-mark')?.textContent?.trim()).toBe('U');
+    expect(root.querySelector('.app-shell')?.classList.contains('is-collapsed')).toBe(
+      true,
+    );
   });
 });
 

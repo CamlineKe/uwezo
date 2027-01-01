@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 
 import { DirtyForm } from '../core/session.guard';
 import { fieldMessage, readProblem } from '../core/problem';
@@ -15,13 +15,15 @@ import { Alert } from '../shared/alert';
 import { Button } from '../shared/button';
 import { Field } from '../shared/field';
 import { Modal } from '../shared/modal';
+import { PageHeader } from '../shared/page-header';
+import { StatusBadge, StatusTone } from '../shared/status-badge';
 import { ConnectClient, ConnectionRecord } from './connect.client';
 
 type FetchState = 'idle' | 'loading' | 'ready' | 'revalidating' | 'error';
 
 @Component({
   selector: 'app-connections-page',
-  imports: [ReactiveFormsModule, RouterLink, Alert, Button, Field, Modal],
+  imports: [ReactiveFormsModule, Alert, Button, Field, Modal, PageHeader, StatusBadge],
   templateUrl: './connections-page.html',
   styleUrl: './connections-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -130,6 +132,20 @@ export class ConnectionsPage implements OnInit, DirtyForm {
         this.listError.set(problem?.detail ?? 'Disconnect failed.');
       },
     });
+  }
+
+  statusTone(status: string): StatusTone {
+    const normalized = status.toLowerCase();
+    if (normalized === 'connected') {
+      return 'success';
+    }
+    if (normalized === 'stale') {
+      return 'warning';
+    }
+    if (normalized === 'disconnected') {
+      return 'neutral';
+    }
+    return 'danger';
   }
 
   private connect(

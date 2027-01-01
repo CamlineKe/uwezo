@@ -1,7 +1,5 @@
-<main class="page">
-  <header class="page-header">
-    <h1>Businesses</h1>
-  </header>
+<main class="page-shell">
+  <app-page-header title="Businesses" />
 
   @if (fetchState() === 'loading') {
     <div class="skeleton" aria-busy="true" aria-label="Loading Businesses"></div>
@@ -14,49 +12,55 @@
     </app-alert>
   }
 
-  @if (fetchState() === 'ready' && businesses().length === 0) {
-    <p>No Business is recorded yet.</p>
-  }
+  <div class="businesses-grid">
+    <section class="businesses-list" aria-label="Recorded Businesses">
+      @if (fetchState() === 'ready' && businesses().length === 0) {
+        <p class="empty-note">No Business is recorded yet.</p>
+      }
 
-  @if (businesses().length > 0) {
-    <table>
-      <thead>
-        <tr>
-          <th>Business</th>
-          <th>Overview</th>
-          <th>Connections</th>
-          <th>Transactions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (business of businesses(); track business.id) {
-          <tr>
-            <td>{{ business.name }}</td>
-            <td>
-              <a [routerLink]="['/businesses', business.id, 'overview']">Overview</a>
-            </td>
-            <td>
-              <a [routerLink]="['/businesses', business.id, 'connections']">Connections</a>
-            </td>
-            <td>
-              <a [routerLink]="['/businesses', business.id, 'transactions']">Transactions</a>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
+      @if (businesses().length > 0) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Overview</th>
+                <th>Connections</th>
+                <th>Transactions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (business of businesses(); track business.id) {
+                <tr>
+                  <td class="business-name">{{ business.name }}</td>
+                  <td>
+                    <a [routerLink]="['/businesses', business.id, 'overview']">Overview</a>
+                  </td>
+                  <td>
+                    <a [routerLink]="['/businesses', business.id, 'connections']">Connections</a>
+                  </td>
+                  <td>
+                    <a [routerLink]="['/businesses', business.id, 'transactions']">Transactions</a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
 
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <h2>Create Business</h2>
-    @if (formError()) {
-      <app-alert>{{ formError() }}</app-alert>
-    }
-    <app-field label="Business name" inputId="business-name" [error]="nameError()">
-      <input id="business-name" type="text" formControlName="name" autocomplete="organization">
-    </app-field>
-    <app-button type="submit" [busy]="submitting()" [disabled]="submitting()">
-      {{ submitting() ? 'Saving...' : 'Create Business' }}
-    </app-button>
-  </form>
+    <form class="create-form" [formGroup]="form" (ngSubmit)="submit()">
+      <h2>Create Business</h2>
+      @if (formError()) {
+        <app-alert>{{ formError() }}</app-alert>
+      }
+      <app-field label="Business name" inputId="business-name" [error]="nameError()">
+        <input id="business-name" type="text" formControlName="name" autocomplete="organization">
+      </app-field>
+      <app-button type="submit" [busy]="submitting()" [disabled]="submitting()">
+        {{ submitting() ? 'Saving...' : 'Create Business' }}
+      </app-button>
+    </form>
+  </div>
 </main>
